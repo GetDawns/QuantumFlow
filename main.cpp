@@ -1,0 +1,53 @@
+#include <iostream>
+#include "quantum/QuantumRegister.h"
+#include "quantum/Gate.h"
+
+int main()
+{
+    // Test 1: X gate flips |0> to |1>
+    QuantumRegister qr1(1);
+    qr1.applyGate(Gate::X());
+    qr1.print();
+    if (std::norm(qr1.amplitudes[1]) > 0.99)
+        std::cout << "[PASS] X gate flips |0> to |1>\n\n";
+    else
+        std::cout << "[FAIL] X gate\n\n";
+
+    // Test 2: H gate creates superposition
+    QuantumRegister qr2(1);
+    qr2.applyGate(Gate::H());
+    qr2.print();
+    if (std::abs(std::norm(qr2.amplitudes[0]) - 0.5) < 1e-9)
+        std::cout << "[PASS] H gate creates 50/50 superposition\n\n";
+    else
+        std::cout << "[FAIL] H gate\n\n";
+
+    // Test 3: HH = Identity
+    QuantumRegister qr3(1);
+    qr3.applyGate(Gate::H());
+    qr3.applyGate(Gate::H());
+    qr3.print();
+    if (std::norm(qr3.amplitudes[0]) > 0.99)
+        std::cout << "[PASS] HH = Identity\n\n";
+    else
+        std::cout << "[FAIL] HH = Identity\n\n";
+
+    // Test 4: Measurement statistics
+    int zeros = 0;
+    int ones = 0;
+    for (int i = 0; i < 1000; i++)
+    {
+        QuantumRegister q(1);
+        q.applyGate(Gate::H());
+        int result = q.measure();
+        if (result == 0) zeros++;
+        else ones++;
+    }
+    std::cout << "Zeros: " << zeros << " Ones: " << ones << "\n";
+    if (zeros > 400 && zeros < 600)
+        std::cout << "[PASS] Measurement statistics converge\n";
+    else
+        std::cout << "[FAIL] Measurement statistics\n";
+
+    return 0;
+}

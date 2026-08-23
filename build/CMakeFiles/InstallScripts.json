@@ -1,0 +1,7 @@
+{
+	"InstallScripts" : 
+	[
+		"/home/snwy/projects/QuantumFlow/build/cmake_install.cmake"
+	],
+	"Parallel" : false
+}

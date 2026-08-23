@@ -1,0 +1,3 @@
+/home/snwy/projects/QuantumFlow/build/CMakeFiles/quantumflow.dir
+/home/snwy/projects/QuantumFlow/build/CMakeFiles/edit_cache.dir
+/home/snwy/projects/QuantumFlow/build/CMakeFiles/rebuild_cache.dir

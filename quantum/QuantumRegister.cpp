@@ -1,0 +1,67 @@
+#include "QuantumRegister.h"
+#include <iostream>
+#include "Gate.h"
+#include <random>
+
+QuantumRegister::QuantumRegister(int n)
+{
+  numQubits = n;
+  amplitudes.resize(1 << n);
+  amplitudes[0] = 1;
+}
+
+void QuantumRegister::print()
+{
+  for (size_t i = 0; i < amplitudes.size(); i++)
+    {
+      std::cout << "|" << i << "> "
+                << "amplitude: " << amplitudes[i].real() << "+" << amplitudes[i].imag() << "i"
+                << " probability: " << std::norm(amplitudes[i])
+                << "\n";
+    }
+
+}
+
+
+bool QuantumRegister::isNormalized()
+{
+  double total = 0.0;
+  for (int i = 0; i < (int)amplitudes.size(); i++)
+  {
+    total += std::norm(amplitudes[i]);
+  }
+  return std::abs(total - 1.0) < 1e-9;
+} 
+
+void QuantumRegister::applyGate(const Gate& g)
+{
+  std::vector<std::complex<double>> newAmplitudes(2);
+  newAmplitudes[0] = g.matrix[0][0] * amplitudes[0] + g.matrix[0][1] * amplitudes[1];
+  newAmplitudes[1] = g.matrix[1][0] * amplitudes[0] + g.matrix[1][1] * amplitudes[1];
+  amplitudes = newAmplitudes;
+}
+
+int QuantumRegister::measure()
+{
+  double prob0 = std::norm(amplitudes[0]);
+
+  std::random_device rd;
+  std::mt19937 gen(rd());
+  std::uniform_real_distribution<double> distrib(0.0, 1.0);
+
+  double r = distrib(gen);
+  int result = (r < prob0) ? 0 : 1;
+
+  if (result == 0)
+  {
+    amplitudes[0] = 1;
+    amplitudes[1] = 0;
+  }
+  else 
+  {
+    amplitudes[0] = 0;
+    amplitudes[1] = 1;
+  }
+
+  return result;
+}
