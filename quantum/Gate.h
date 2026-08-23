@@ -1,14 +1,14 @@
 #pragma once
-
 #include <complex>
+#include <vector>
 
 struct Gate
 {
-  std::complex<double> matrix[2][2];
-  static Gate X();
-  static Gate H();
-  static Gate Z(); 
+    std::vector<std::vector<std::complex<double>>> matrix;
+    Gate(int size) : matrix(size, std::vector<std::complex<double>>(size, 0)) {}
+    static Gate X();
+    static Gate H();
+    static Gate Z();
+    static Gate CNOT();
+    static Gate H_2qubit();
 };
-
-
-

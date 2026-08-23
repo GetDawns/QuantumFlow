@@ -35,10 +35,16 @@ bool QuantumRegister::isNormalized()
 
 void QuantumRegister::applyGate(const Gate& g)
 {
-  std::vector<std::complex<double>> newAmplitudes(2);
-  newAmplitudes[0] = g.matrix[0][0] * amplitudes[0] + g.matrix[0][1] * amplitudes[1];
-  newAmplitudes[1] = g.matrix[1][0] * amplitudes[0] + g.matrix[1][1] * amplitudes[1];
-  amplitudes = newAmplitudes;
+    int size = amplitudes.size();
+    std::vector<std::complex<double>> newAmplitudes(size, 0);
+    for (int i = 0; i < size; i++)
+    {
+        for (int j = 0; j < size; j++)
+        {
+            newAmplitudes[i] += g.matrix[i][j] * amplitudes[j];
+        }
+    }
+    amplitudes = newAmplitudes;
 }
 
 int QuantumRegister::measure()

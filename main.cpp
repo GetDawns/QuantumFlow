@@ -48,6 +48,15 @@ int main()
         std::cout << "[PASS] Measurement statistics converge\n";
     else
         std::cout << "[FAIL] Measurement statistics\n";
+    
+    QuantumRegister qr5(2);
+    qr5.applyGate(Gate::H_2qubit());
+    qr5.applyGate(Gate::CNOT());
+    qr5.print();
+    if (std::norm(qr5.amplitudes[0]) > 0.49 && std::norm(qr5.amplitudes[3]) > 0.49)
+        std::cout << "[PASS] Bell pair created\n";
+    else
+        std::cout << "[FAIL] Bell pair\n";    
 
-    return 0;
+  return 0;
 }
