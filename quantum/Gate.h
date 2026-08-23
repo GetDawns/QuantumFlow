@@ -10,5 +10,5 @@ struct Gate
     static Gate H();
     static Gate Z();
     static Gate CNOT();
-    static Gate H_2qubit();
+    static Gate tensorProduct(const Gate& gate, int targetQubit, int totalQubits);
 };

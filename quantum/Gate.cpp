@@ -41,17 +41,27 @@ Gate Gate::CNOT()
   g.matrix[3][2] = 1;
   return g;
 }
-Gate Gate::H_2qubit()
+
+Gate Gate::tensorProduct(const Gate& gate, int targetQubit, int totalQubits)
 {
-  double s = 1.0 / std::sqrt(2.0);
-  Gate g(4);
-  g.matrix[0][0] = s;
-  g.matrix[0][2] = s;
-  g.matrix[1][1] = s;
-  g.matrix[1][3] = s;
-  g.matrix[2][0] = s;
-  g.matrix[2][2] = -s;
-  g.matrix[3][1] = s;
-  g.matrix[3][3] = -s;
-  return g;
+    int size = 1 << totalQubits;
+    Gate result(size);
+
+    for (int row = 0; row < size; row++)
+    {
+        for (int col = 0; col < size; col++)
+        {
+            // extract the bit at targetQubit position for row and col
+            int rowBit = (row >> (totalQubits - 1 - targetQubit)) & 1;
+            int colBit = (col >> (totalQubits - 1 - targetQubit)) & 1;
+
+            // check all other bits match
+            int rowOther = row & ~(1 << (totalQubits - 1 - targetQubit));
+            int colOther = col & ~(1 << (totalQubits - 1 - targetQubit));
+
+            if (rowOther == colOther)
+                result.matrix[row][col] = gate.matrix[rowBit][colBit];
+        }
+    }
+    return result;
 }
