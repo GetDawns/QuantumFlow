@@ -58,5 +58,17 @@ int main()
     else
         std::cout << "[FAIL] Bell pair\n";
 
+    //test 6: 3 qubit register
+    QuantumRegister qr6(3);
+    qr6.applyGate(Gate::tensorProduct(Gate::H(), 0, 3));
+    qr6.applyGate(Gate::tensorProduct(Gate::H(), 1, 3));
+    qr6.applyGate(Gate::tensorProduct(Gate::H(), 2, 3));
+    qr6.print();
+    if (std::abs(std::norm(qr6.amplitudes[0]) - 0.125) < 1e-9)
+        std::cout << "[PASS] 3 qubit equal superposition\n";
+    else
+        std::cout << "[FAIL] 3 qubit superposition\n";
+
+
   return 0;
 }
