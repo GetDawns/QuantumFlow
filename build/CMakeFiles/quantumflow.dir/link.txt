@@ -1,1 +1,1 @@
-/usr/bin/c++ -Wl,--dependency-file=CMakeFiles/quantumflow.dir/link.d CMakeFiles/quantumflow.dir/main.cpp.o CMakeFiles/quantumflow.dir/quantum/QuantumRegister.cpp.o CMakeFiles/quantumflow.dir/quantum/Gate.cpp.o -o quantumflow
+/usr/bin/c++ -Wl,--dependency-file=CMakeFiles/quantumflow.dir/link.d CMakeFiles/quantumflow.dir/main.cpp.o CMakeFiles/quantumflow.dir/quantum/QuantumRegister.cpp.o CMakeFiles/quantumflow.dir/quantum/Gate.cpp.o CMakeFiles/quantumflow.dir/algorithms/Grover.cpp.o -o quantumflow

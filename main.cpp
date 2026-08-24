@@ -1,6 +1,7 @@
 #include <iostream>
 #include "quantum/QuantumRegister.h"
 #include "quantum/Gate.h"
+#include "algorithms/Grover.h"
 
 int main()
 {
@@ -69,6 +70,20 @@ int main()
     else
         std::cout << "[FAIL] 3 qubit superposition\n";
 
+
+    // Test 7: Grover's algorithm
+    std::cout << "\nGrover's algorithm searching for state 6 in 3 qubits:\n";
+    int passCount = 0;
+    for (int i = 0; i < 10; i++)
+    {
+      int found = groverSearch(3, 6);
+      std::cout << "Found: " << found << "\n";
+      if (found == 6) passCount++;
+    }
+    if (passCount >= 8)
+        std::cout << "[PASS] Grover's algorithm\n";
+    else
+        std::cout << "[FAIL] Grover's algorithm\n";
 
   return 0;
 }

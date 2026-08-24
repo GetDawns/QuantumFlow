@@ -49,25 +49,25 @@ void QuantumRegister::applyGate(const Gate& g)
 
 int QuantumRegister::measure()
 {
-  double prob0 = std::norm(amplitudes[0]);
+    std::random_device rd;
+    std::mt19937 gen(rd());
+    std::uniform_real_distribution<double> distrib(0.0, 1.0);
+    double r = distrib(gen);
 
-  std::random_device rd;
-  std::mt19937 gen(rd());
-  std::uniform_real_distribution<double> distrib(0.0, 1.0);
+    double cumulative = 0.0;
+    int result = 0;
+    for (int i = 0; i < (int)amplitudes.size(); i++)
+    {
+        cumulative += std::norm(amplitudes[i]);
+        if (r < cumulative)
+        {
+          result = i;
+          break;
+        }
+    }
 
-  double r = distrib(gen);
-  int result = (r < prob0) ? 0 : 1;
-
-  if (result == 0)
-  {
-    amplitudes[0] = 1;
-    amplitudes[1] = 0;
-  }
-  else 
-  {
-    amplitudes[0] = 0;
-    amplitudes[1] = 1;
-  }
+    for (int i = 0; i < (int)amplitudes.size(); i++)
+        amplitudes[i] = (i == result) ? 1 : 0;
 
   return result;
 }

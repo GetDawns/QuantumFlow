@@ -129,6 +129,30 @@ quantumflow/fast:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/quantumflow.dir/build.make CMakeFiles/quantumflow.dir/build
 .PHONY : quantumflow/fast
 
+algorithms/Grover.o: algorithms/Grover.cpp.o
+.PHONY : algorithms/Grover.o
+
+# target to build an object file
+algorithms/Grover.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/quantumflow.dir/build.make CMakeFiles/quantumflow.dir/algorithms/Grover.cpp.o
+.PHONY : algorithms/Grover.cpp.o
+
+algorithms/Grover.i: algorithms/Grover.cpp.i
+.PHONY : algorithms/Grover.i
+
+# target to preprocess a source file
+algorithms/Grover.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/quantumflow.dir/build.make CMakeFiles/quantumflow.dir/algorithms/Grover.cpp.i
+.PHONY : algorithms/Grover.cpp.i
+
+algorithms/Grover.s: algorithms/Grover.cpp.s
+.PHONY : algorithms/Grover.s
+
+# target to generate assembly for a file
+algorithms/Grover.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/quantumflow.dir/build.make CMakeFiles/quantumflow.dir/algorithms/Grover.cpp.s
+.PHONY : algorithms/Grover.cpp.s
+
 main.o: main.cpp.o
 .PHONY : main.o
 
@@ -210,6 +234,9 @@ help:
 	@echo "... edit_cache"
 	@echo "... rebuild_cache"
 	@echo "... quantumflow"
+	@echo "... algorithms/Grover.o"
+	@echo "... algorithms/Grover.i"
+	@echo "... algorithms/Grover.s"
 	@echo "... main.o"
 	@echo "... main.i"
 	@echo "... main.s"

@@ -65,3 +65,34 @@ Gate Gate::tensorProduct(const Gate& gate, int targetQubit, int totalQubits)
     }
     return result;
 }
+
+Gate Gate::oracle(int target, int size)
+{
+  Gate g(size);
+  for (int i = 0; i < size; i++)
+  {
+    if (i == target)
+      g.matrix[i][i] = -1;
+    else
+      g.matrix[i][i] = 1;
+  }
+  return g;
+}
+
+Gate Gate::diffusion(int size)
+{
+  Gate g(size);
+  double val = 2.0 / size;
+  for (int i = 0; i < size; i++)
+  {
+    for (int j = 0; j < size; j++)
+    {
+      if (i == j)
+        g.matrix[i][j] = val - 1.0;
+      else
+        g.matrix[i][j] = val;
+    }
+  }
+  return g;
+}
+

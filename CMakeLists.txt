@@ -11,6 +11,7 @@ add_executable(quantumflow
     main.cpp
     quantum/QuantumRegister.cpp
     quantum/Gate.cpp
+    algorithms/Grover.cpp
 )
 
 target_include_directories(quantumflow PRIVATE ${CMAKE_SOURCE_DIR})

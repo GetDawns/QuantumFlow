@@ -166,4 +166,5 @@ CMakeFiles/quantumflow.dir/main.cpp.o: \
  /usr/include/c++/16/tr1/poly_laguerre.tcc \
  /usr/include/c++/16/tr1/riemann_zeta.tcc /usr/include/c++/16/sstream \
  /usr/include/c++/16/bits/sstream.tcc \
- /home/snwy/projects/QuantumFlow/quantum/Gate.h
+ /home/snwy/projects/QuantumFlow/quantum/Gate.h \
+ /home/snwy/projects/QuantumFlow/algorithms/Grover.h

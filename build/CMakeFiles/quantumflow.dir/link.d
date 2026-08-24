@@ -5,6 +5,7 @@ quantumflow: \
   CMakeFiles/quantumflow.dir/main.cpp.o \
   CMakeFiles/quantumflow.dir/quantum/QuantumRegister.cpp.o \
   CMakeFiles/quantumflow.dir/quantum/Gate.cpp.o \
+  CMakeFiles/quantumflow.dir/algorithms/Grover.cpp.o \
   /usr/lib/gcc/x86_64-pc-linux-gnu/16/libstdc++.so \
   /usr/lib/gcc/x86_64-pc-linux-gnu/16/../../../../lib/libm.so \
   /usr/lib/gcc/x86_64-pc-linux-gnu/16/../../../../lib/libm.so \
@@ -48,6 +49,8 @@ CMakeFiles/quantumflow.dir/main.cpp.o:
 CMakeFiles/quantumflow.dir/quantum/QuantumRegister.cpp.o:
 
 CMakeFiles/quantumflow.dir/quantum/Gate.cpp.o:
+
+CMakeFiles/quantumflow.dir/algorithms/Grover.cpp.o:
 
 /usr/lib/gcc/x86_64-pc-linux-gnu/16/libstdc++.so:
 
