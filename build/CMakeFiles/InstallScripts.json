@@ -1,7 +1,8 @@
 {
 	"InstallScripts" : 
 	[
-		"/home/snwy/projects/QuantumFlow/build/cmake_install.cmake"
+		"/home/snwy/projects/QuantumFlow/build/cmake_install.cmake",
+		"/home/snwy/projects/QuantumFlow/build/third_party/vk-bootstrap/cmake_install.cmake"
 	],
 	"Parallel" : false
 }

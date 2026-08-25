@@ -156,6 +156,21 @@ CMAKE_PROJECT_NAME:STATIC=QuantumFlow
 //Value Computed by CMake
 CMAKE_PROJECT_SPDX_LICENSE:STATIC=
 
+//Value Computed by CMake
+CMAKE_PROJECT_VERSION:STATIC=1.4.360
+
+//Value Computed by CMake
+CMAKE_PROJECT_VERSION_MAJOR:STATIC=1
+
+//Value Computed by CMake
+CMAKE_PROJECT_VERSION_MINOR:STATIC=4
+
+//Value Computed by CMake
+CMAKE_PROJECT_VERSION_PATCH:STATIC=360
+
+//Value Computed by CMake
+CMAKE_PROJECT_VERSION_TWEAK:STATIC=
+
 //Path to a program.
 CMAKE_RANLIB:FILEPATH=/usr/bin/ranlib
 
@@ -229,6 +244,51 @@ QuantumFlow_IS_TOP_LEVEL:STATIC=ON
 
 //Value Computed by CMake
 QuantumFlow_SOURCE_DIR:STATIC=/home/snwy/projects/QuantumFlow
+
+//The directory containing a CMake configuration file for SDL2.
+SDL2_DIR:PATH=/usr/lib/cmake/SDL2
+
+//Disable warnings during compilation
+VK_BOOTSTRAP_DISABLE_WARNINGS:BOOL=OFF
+
+//Forces Vulkan-Headers to be acquired using Fetch Content
+VK_BOOTSTRAP_FORCE_FETCH_CONTENT:BOOL=OFF
+
+//Enable installing of vk-bootstrap
+VK_BOOTSTRAP_INSTALL:BOOL=OFF
+
+//Default value is the value of BUILD_SHARED_LIBS
+VK_BOOTSTRAP_POSITION_INDEPENDENT_CODE:BOOL=OFF
+
+//Test Vk-Bootstrap using Catch2 as well as build examples
+VK_BOOTSTRAP_TEST:BOOL=OFF
+
+//Specify the location of the Vulkan-Headers include directory.
+VK_BOOTSTRAP_VULKAN_HEADER_DIR:FILEPATH=
+
+//Enable warnings as errors during compilation
+VK_BOOTSTRAP_WERROR:BOOL=OFF
+
+//Value Computed by CMake
+VulkanBootstrap_BINARY_DIR:STATIC=/home/snwy/projects/QuantumFlow/build/third_party/vk-bootstrap
+
+//Value Computed by CMake
+VulkanBootstrap_IS_TOP_LEVEL:STATIC=OFF
+
+//Value Computed by CMake
+VulkanBootstrap_SOURCE_DIR:STATIC=/home/snwy/projects/QuantumFlow/third_party/vk-bootstrap
+
+//Path to a program.
+Vulkan_GLSLANG_VALIDATOR_EXECUTABLE:FILEPATH=/usr/bin/glslangValidator
+
+//Path to a program.
+Vulkan_GLSLC_EXECUTABLE:FILEPATH=/usr/bin/glslc
+
+//Path to a file.
+Vulkan_INCLUDE_DIR:PATH=/usr/include
+
+//Path to a library.
+Vulkan_LIBRARY:FILEPATH=/usr/lib/libvulkan.so
 
 
 ########################
@@ -344,7 +404,7 @@ CMAKE_MODULE_LINKER_FLAGS_RELWITHDEBINFO-ADVANCED:INTERNAL=1
 //ADVANCED property for variable: CMAKE_NM
 CMAKE_NM-ADVANCED:INTERNAL=1
 //number of local generators
-CMAKE_NUMBER_OF_MAKEFILES:INTERNAL=1
+CMAKE_NUMBER_OF_MAKEFILES:INTERNAL=2
 //ADVANCED property for variable: CMAKE_OBJCOPY
 CMAKE_OBJCOPY-ADVANCED:INTERNAL=1
 //ADVANCED property for variable: CMAKE_OBJDUMP
@@ -391,4 +451,16 @@ CMAKE_UNAME:INTERNAL=/usr/bin/uname
 CMAKE_VERBOSE_MAKEFILE-ADVANCED:INTERNAL=1
 //Deprecated.  Use -W[no-]deprecated instead.
 CMAKE_WARN_DEPRECATED:INTERNAL=ON
+//Details about finding Vulkan
+FIND_PACKAGE_MESSAGE_DETAILS_Vulkan:INTERNAL=[/usr/lib/libvulkan.so][/usr/include][found components: glslc glslangValidator ][v1.4.357()]
+//ADVANCED property for variable: VK_BOOTSTRAP_VULKAN_HEADER_DIR
+VK_BOOTSTRAP_VULKAN_HEADER_DIR-ADVANCED:INTERNAL=1
+//ADVANCED property for variable: Vulkan_GLSLANG_VALIDATOR_EXECUTABLE
+Vulkan_GLSLANG_VALIDATOR_EXECUTABLE-ADVANCED:INTERNAL=1
+//ADVANCED property for variable: Vulkan_GLSLC_EXECUTABLE
+Vulkan_GLSLC_EXECUTABLE-ADVANCED:INTERNAL=1
+//ADVANCED property for variable: Vulkan_INCLUDE_DIR
+Vulkan_INCLUDE_DIR-ADVANCED:INTERNAL=1
+//ADVANCED property for variable: Vulkan_LIBRARY
+Vulkan_LIBRARY-ADVANCED:INTERNAL=1
 

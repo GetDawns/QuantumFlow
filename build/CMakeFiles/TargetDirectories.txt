@@ -1,3 +1,6 @@
 /home/snwy/projects/QuantumFlow/build/CMakeFiles/quantumflow.dir
 /home/snwy/projects/QuantumFlow/build/CMakeFiles/edit_cache.dir
 /home/snwy/projects/QuantumFlow/build/CMakeFiles/rebuild_cache.dir
+/home/snwy/projects/QuantumFlow/build/third_party/vk-bootstrap/CMakeFiles/vk-bootstrap.dir
+/home/snwy/projects/QuantumFlow/build/third_party/vk-bootstrap/CMakeFiles/edit_cache.dir
+/home/snwy/projects/QuantumFlow/build/third_party/vk-bootstrap/CMakeFiles/rebuild_cache.dir

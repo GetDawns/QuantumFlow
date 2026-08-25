@@ -6,6 +6,12 @@ quantumflow: \
   CMakeFiles/quantumflow.dir/quantum/QuantumRegister.cpp.o \
   CMakeFiles/quantumflow.dir/quantum/Gate.cpp.o \
   CMakeFiles/quantumflow.dir/algorithms/Grover.cpp.o \
+  CMakeFiles/quantumflow.dir/engine/VulkanEngine.cpp.o \
+  /usr/lib/libvulkan.so \
+  /usr/lib/libSDL2main.a \
+  /usr/lib/libSDL2-2.0.so.0.3200.70 \
+  third_party/vk-bootstrap/libvk-bootstrap.a \
+  /usr/lib/gcc/x86_64-pc-linux-gnu/16/../../../../lib/libdl.a \
   /usr/lib/gcc/x86_64-pc-linux-gnu/16/libstdc++.so \
   /usr/lib/gcc/x86_64-pc-linux-gnu/16/../../../../lib/libm.so \
   /usr/lib/gcc/x86_64-pc-linux-gnu/16/../../../../lib/libm.so \
@@ -51,6 +57,18 @@ CMakeFiles/quantumflow.dir/quantum/QuantumRegister.cpp.o:
 CMakeFiles/quantumflow.dir/quantum/Gate.cpp.o:
 
 CMakeFiles/quantumflow.dir/algorithms/Grover.cpp.o:
+
+CMakeFiles/quantumflow.dir/engine/VulkanEngine.cpp.o:
+
+/usr/lib/libvulkan.so:
+
+/usr/lib/libSDL2main.a:
+
+/usr/lib/libSDL2-2.0.so.0.3200.70:
+
+third_party/vk-bootstrap/libvk-bootstrap.a:
+
+/usr/lib/gcc/x86_64-pc-linux-gnu/16/../../../../lib/libdl.a:
 
 /usr/lib/gcc/x86_64-pc-linux-gnu/16/libstdc++.so:
 

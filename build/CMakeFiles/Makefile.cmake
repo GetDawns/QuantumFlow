@@ -11,6 +11,14 @@ set(CMAKE_MAKEFILE_DEPENDS
   "CMakeFiles/4.4.2/CMakeCCompiler.cmake"
   "CMakeFiles/4.4.2/CMakeCXXCompiler.cmake"
   "CMakeFiles/4.4.2/CMakeSystem.cmake"
+  "/home/snwy/projects/QuantumFlow/third_party/vk-bootstrap/CMakeLists.txt"
+  "/home/snwy/projects/QuantumFlow/third_party/vk-bootstrap/gen/CurrentBuildVulkanVersion.cmake"
+  "/usr/lib/cmake/SDL2/SDL2Config.cmake"
+  "/usr/lib/cmake/SDL2/SDL2ConfigVersion.cmake"
+  "/usr/lib/cmake/SDL2/SDL2Targets-none.cmake"
+  "/usr/lib/cmake/SDL2/SDL2Targets.cmake"
+  "/usr/lib/cmake/SDL2/SDL2mainTargets-none.cmake"
+  "/usr/lib/cmake/SDL2/SDL2mainTargets.cmake"
   "/usr/share/cmake/Modules/CMakeCInformation.cmake"
   "/usr/share/cmake/Modules/CMakeCXXInformation.cmake"
   "/usr/share/cmake/Modules/CMakeCommonLanguageInclude.cmake"
@@ -23,6 +31,10 @@ set(CMAKE_MAKEFILE_DEPENDS
   "/usr/share/cmake/Modules/Compiler/GNU-C.cmake"
   "/usr/share/cmake/Modules/Compiler/GNU-CXX.cmake"
   "/usr/share/cmake/Modules/Compiler/GNU.cmake"
+  "/usr/share/cmake/Modules/FeatureSummary.cmake"
+  "/usr/share/cmake/Modules/FindPackageHandleStandardArgs.cmake"
+  "/usr/share/cmake/Modules/FindPackageMessage.cmake"
+  "/usr/share/cmake/Modules/FindVulkan.cmake"
   "/usr/share/cmake/Modules/Internal/CMakeCLinkerInformation.cmake"
   "/usr/share/cmake/Modules/Internal/CMakeCXXLinkerInformation.cmake"
   "/usr/share/cmake/Modules/Internal/CMakeCommonLinkerInformation.cmake"
@@ -50,9 +62,11 @@ set(CMAKE_MAKEFILE_OUTPUTS
 # Byproducts of CMake generate step:
 set(CMAKE_MAKEFILE_PRODUCTS
   "CMakeFiles/CMakeDirectoryInformation.cmake"
+  "third_party/vk-bootstrap/CMakeFiles/CMakeDirectoryInformation.cmake"
   )
 
 # Dependency information for all targets:
 set(CMAKE_DEPEND_INFO_FILES
   "CMakeFiles/quantumflow.dir/DependInfo.cmake"
+  "third_party/vk-bootstrap/CMakeFiles/vk-bootstrap.dir/DependInfo.cmake"
   )

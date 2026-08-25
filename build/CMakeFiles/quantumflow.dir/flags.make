@@ -4,7 +4,7 @@
 # compile CXX with /usr/bin/c++
 CXX_DEFINES = 
 
-CXX_INCLUDES = -I/home/snwy/projects/QuantumFlow
+CXX_INCLUDES = -I/home/snwy/projects/QuantumFlow -I/home/snwy/projects/QuantumFlow/third_party/vk-bootstrap/src -isystem /usr/include/SDL2
 
 CXX_FLAGS = -std=gnu++20 -Wall -Wextra -Wpedantic
 

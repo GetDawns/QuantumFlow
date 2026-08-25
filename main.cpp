@@ -2,17 +2,25 @@
 #include "quantum/QuantumRegister.h"
 #include "quantum/Gate.h"
 #include "algorithms/Grover.h"
+#include "engine/VulkanEngine.h"
+
 
 int main()
 {
-    // Test 1: X gate flips |0> to |1>
-    QuantumRegister qr1(1);
-    qr1.applyGate(Gate::X());
-    qr1.print();
-    if (std::norm(qr1.amplitudes[1]) > 0.99)
-        std::cout << "[PASS] X gate flips |0> to |1>\n\n";
-    else
-        std::cout << "[FAIL] X gate\n\n";
+  VulkanEngine engine;
+  engine.init();
+  engine.run();
+  engine.cleanup();
+  return 0;
+
+  // Test 1: X gate flips |0> to |1>
+  QuantumRegister qr1(1);
+  qr1.applyGate(Gate::X());
+  qr1.print();
+  if (std::norm(qr1.amplitudes[1]) > 0.99)
+      std::cout << "[PASS] X gate flips |0> to |1>\n\n";
+   else
+       std::cout << "[FAIL] X gate\n\n";
 
     // Test 2: H gate creates superposition
     QuantumRegister qr2(1);

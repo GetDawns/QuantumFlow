@@ -129,6 +129,19 @@ quantumflow/fast:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/quantumflow.dir/build.make CMakeFiles/quantumflow.dir/build
 .PHONY : quantumflow/fast
 
+#=============================================================================
+# Target rules for targets named vk-bootstrap
+
+# Build rule for target.
+vk-bootstrap: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 vk-bootstrap
+.PHONY : vk-bootstrap
+
+# fast build rule for target.
+vk-bootstrap/fast:
+	$(MAKE) $(MAKESILENT) -f third_party/vk-bootstrap/CMakeFiles/vk-bootstrap.dir/build.make third_party/vk-bootstrap/CMakeFiles/vk-bootstrap.dir/build
+.PHONY : vk-bootstrap/fast
+
 algorithms/Grover.o: algorithms/Grover.cpp.o
 .PHONY : algorithms/Grover.o
 
@@ -152,6 +165,30 @@ algorithms/Grover.s: algorithms/Grover.cpp.s
 algorithms/Grover.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/quantumflow.dir/build.make CMakeFiles/quantumflow.dir/algorithms/Grover.cpp.s
 .PHONY : algorithms/Grover.cpp.s
+
+engine/VulkanEngine.o: engine/VulkanEngine.cpp.o
+.PHONY : engine/VulkanEngine.o
+
+# target to build an object file
+engine/VulkanEngine.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/quantumflow.dir/build.make CMakeFiles/quantumflow.dir/engine/VulkanEngine.cpp.o
+.PHONY : engine/VulkanEngine.cpp.o
+
+engine/VulkanEngine.i: engine/VulkanEngine.cpp.i
+.PHONY : engine/VulkanEngine.i
+
+# target to preprocess a source file
+engine/VulkanEngine.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/quantumflow.dir/build.make CMakeFiles/quantumflow.dir/engine/VulkanEngine.cpp.i
+.PHONY : engine/VulkanEngine.cpp.i
+
+engine/VulkanEngine.s: engine/VulkanEngine.cpp.s
+.PHONY : engine/VulkanEngine.s
+
+# target to generate assembly for a file
+engine/VulkanEngine.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/quantumflow.dir/build.make CMakeFiles/quantumflow.dir/engine/VulkanEngine.cpp.s
+.PHONY : engine/VulkanEngine.cpp.s
 
 main.o: main.cpp.o
 .PHONY : main.o
@@ -234,9 +271,13 @@ help:
 	@echo "... edit_cache"
 	@echo "... rebuild_cache"
 	@echo "... quantumflow"
+	@echo "... vk-bootstrap"
 	@echo "... algorithms/Grover.o"
 	@echo "... algorithms/Grover.i"
 	@echo "... algorithms/Grover.s"
+	@echo "... engine/VulkanEngine.o"
+	@echo "... engine/VulkanEngine.i"
+	@echo "... engine/VulkanEngine.s"
 	@echo "... main.o"
 	@echo "... main.i"
 	@echo "... main.s"
