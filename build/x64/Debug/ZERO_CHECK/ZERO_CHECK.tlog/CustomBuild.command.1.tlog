@@ -1,0 +1,10 @@
+^C:\USERS\BAYRO\QUANTUMFLOW\BUILD\CMAKEFILES\C4CAE48595FE07BAA75592044AAFAEF3\GENERATE.STAMP.RULE
+setlocal
+"C:\Program Files\CMake\bin\cmake.exe" -SC:/Users/bayro/QuantumFlow -BC:/Users/bayro/QuantumFlow/build --check-stamp-list CMakeFiles/generate.stamp.list --vs-solution-file C:/Users/bayro/QuantumFlow/build/QuantumFlow.slnx
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal & call :cmErrorLevel %errorlevel% & goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd

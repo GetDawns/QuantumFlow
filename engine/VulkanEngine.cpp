@@ -13,17 +13,19 @@ void VulkanEngine::init()
 
 void VulkanEngine::initWindow()
 {
-    glfwInitHint(GLFW_PLATFORM, GLFW_PLATFORM_WAYLAND);
     glfwInit();
     glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
     glfwWindowHint(GLFW_RESIZABLE, GLFW_TRUE);
     glfwWindowHint(GLFW_VISIBLE, GLFW_TRUE);
-    glfwInitHint(GLFW_PLATFORM, GLFW_PLATFORM_WAYLAND);
 
     window = glfwCreateWindow(1280, 720, "QuantumFlow", nullptr, nullptr);
 
     if (!window)
-        throw std::runtime_error("Failed to create GLFW window");
+    {
+        const char* description;
+        glfwGetError(&description);
+        throw std::runtime_error(std::string("Failed to create GLFW window: ") + description);
+    }
 
     std::cout << "Window created\n";
 }
