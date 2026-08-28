@@ -3,6 +3,7 @@
 #include <GLFW/glfw3.h>
 #include <vulkan/vulkan.h>
 #include <string>
+#include <vector>
 
 class VulkanEngine
 {
@@ -18,6 +19,16 @@ public:
     VkSwapchainKHR swapchain = VK_NULL_HANDLE;
     VkQueue graphicsQueue = VK_NULL_HANDLE;
     uint32_t graphicsQueueFamily = 0;
+    VkRenderPass renderPass = VK_NULL_HANDLE;
+    VkCommandPool commandPool = VK_NULL_HANDLE;
+    VkCommandBuffer mainCommandBuffer = VK_NULL_HANDLE;
+    VkSemaphore presentSemaphore = VK_NULL_HANDLE;
+    VkSemaphore renderSemaphore = VK_NULL_HANDLE;
+    VkFence renderFence = VK_NULL_HANDLE;
+    std::vector<VkImage> swapchainImages;
+    std::vector<VkImageView> swapchainImageViews;
+    std::vector<VkFramebuffer> framebuffers;
+    VkFormat swapchainImageFormat;
 
     void init();
     void run();
@@ -28,4 +39,7 @@ private:
     void initVulkan();
     void initSwapchain();
     void mainLoop();
+    void initCommands();
+    void initSyncStructures();
+    void draw();
 };
