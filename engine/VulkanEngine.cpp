@@ -13,21 +13,17 @@ void VulkanEngine::init()
 
 void VulkanEngine::initWindow()
 {
-    SDL_Init(SDL_INIT_VIDEO);
+    glfwInitHint(GLFW_PLATFORM, GLFW_PLATFORM_WAYLAND);
+    glfwInit();
+    glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
+    glfwWindowHint(GLFW_RESIZABLE, GLFW_TRUE);
+    glfwWindowHint(GLFW_VISIBLE, GLFW_TRUE);
+    glfwInitHint(GLFW_PLATFORM, GLFW_PLATFORM_WAYLAND);
 
-    window = SDL_CreateWindow(
-        "QuantumFlow",
-        SDL_WINDOWPOS_CENTERED,
-        SDL_WINDOWPOS_CENTERED,
-        1280,
-        720,
-        SDL_WINDOW_VULKAN | SDL_WINDOW_SHOWN
-    );
+    window = glfwCreateWindow(1280, 720, "QuantumFlow", nullptr, nullptr);
 
     if (!window)
-    {
-        throw std::runtime_error("Failed to create SDL window");
-    }
+        throw std::runtime_error("Failed to create GLFW window");
 
     std::cout << "Window created\n";
 }
@@ -39,65 +35,73 @@ void VulkanEngine::run()
 
 void VulkanEngine::mainLoop()
 {
-    SDL_Event e;
-    bool running = true;
-    while (running)
+    int frames = 0;
+    while (!glfwWindowShouldClose(window))
     {
-        while (SDL_PollEvent(&e))
-        {
-            if (e.type == SDL_QUIT)
-                running = false;
-            if (e.type == SDL_KEYDOWN && e.key.keysym.sym == SDLK_ESCAPE)
-                running = false;
-        }
+        glfwPollEvents();
+        frames++;
+        if (frames % 100 == 0)
+            std::cout << "Frame: " << frames << "\n";
     }
+    std::cout << "Loop exited after " << frames << " frames\n";
 }
 
 void VulkanEngine::cleanup()
 {
     if (isInitialized)
     {
-        SDL_DestroyWindow(window);
-        SDL_Quit();
+        vkDestroySwapchainKHR(device, swapchain, nullptr);
+        vkDestroyDevice(device, nullptr);
+        vkDestroySurfaceKHR(instance, surface, nullptr);
+        glfwDestroyWindow(window);
+        glfwTerminate();
     }
 }
 
 void VulkanEngine::initVulkan()
 {
-  vkb::InstanceBuilder builder;
-  auto inst_ret = builder
-      .set_app_name("QuantumFlow")
-      .request_validation_layers(true)
-      .use_default_debug_messenger()
-      .require_api_version(1, 3, 0)
-      .build();
+    vkb::InstanceBuilder builder;
+    auto inst_ret = builder
+        .set_app_name("QuantumFlow")
+        .request_validation_layers(true)
+        .use_default_debug_messenger()
+        .require_api_version(1, 3, 0)
+        .build();
 
-  vkb::Instance vkb_inst = inst_ret.value();
-  instance = vkb_inst.instance;
+    vkb::Instance vkb_inst = inst_ret.value();
+    instance = vkb_inst.instance;
 
-  SDL_Vulkan_CreateSurface(window, instance, &surface);
+    glfwCreateWindowSurface(instance, window, nullptr, &surface);
 
+    vkb::PhysicalDeviceSelector selector{ vkb_inst };
+    vkb::PhysicalDevice physDevice = selector
+        .set_minimum_version(1, 3)
+        .set_surface(surface)
+        .select()
+        .value();
 
-  vkb::PhysicalDeviceSelector selector{ vkb_inst };
-  vkb::PhysicalDevice physDevice = selector
-      .set_minimum_version(1, 3)
-      .set_surface(surface)
-      .select()
-      .value();
+    vkb::DeviceBuilder deviceBuilder{ physDevice };
+    vkb::Device vkbDevice = deviceBuilder.build().value();
 
-  vkb::DeviceBuilder deviceBuilder{ physDevice };
-  vkb::Device vkbDevice = deviceBuilder.build().value();
-  
-  device = vkbDevice.device;
-  physicalDevice = physDevice.physical_device;
+    device = vkbDevice.device;
+    physicalDevice = physDevice.physical_device;
+    graphicsQueue = vkbDevice.get_queue(vkb::QueueType::graphics).value();
+    graphicsQueueFamily = vkbDevice.get_queue_index(vkb::QueueType::graphics).value();
 
-  graphicsQueue = vkbDevice.get_queue(vkb::QueueType::graphics).value();
-  graphicsQueueFamily = vkbDevice.get_queue_index(vkb::QueueType::graphics).value();
-
-  std::cout << "Vulkan started\n";
+    std::cout << "Vulkan initialized\n";
 }
 
 void VulkanEngine::initSwapchain()
 {
-    // next step
+    vkb::SwapchainBuilder swapchainBuilder{ physicalDevice, device, surface };
+    vkb::Swapchain vkbSwapchain = swapchainBuilder
+        .use_default_format_selection()
+        .set_desired_present_mode(VK_PRESENT_MODE_FIFO_KHR)
+        .set_desired_extent(1280, 720)
+        .build()
+        .value();
+
+    swapchain = vkbSwapchain.swapchain;
+
+    std::cout << "Swapchain created\n";
 }

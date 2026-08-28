@@ -7,7 +7,8 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 add_compile_options(-Wall -Wextra -Wpedantic)
 
 find_package(Vulkan REQUIRED)
-find_package(SDL2 REQUIRED)
+find_package(glfw3 REQUIRED)
+
 add_subdirectory(third_party/vk-bootstrap)
 
 add_executable(quantumflow
@@ -18,14 +19,12 @@ add_executable(quantumflow
     engine/VulkanEngine.cpp
 )
 
-
 target_include_directories(quantumflow PRIVATE 
     ${CMAKE_SOURCE_DIR}
-    ${SDL2_INCLUDE_DIRS}
 )
 
 target_link_libraries(quantumflow PRIVATE
     Vulkan::Vulkan
-    ${SDL2_LIBRARIES}
+    glfw
     vk-bootstrap::vk-bootstrap
 )

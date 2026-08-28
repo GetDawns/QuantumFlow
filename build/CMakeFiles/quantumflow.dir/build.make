@@ -161,8 +161,7 @@ quantumflow: CMakeFiles/quantumflow.dir/engine/VulkanEngine.cpp.o
 quantumflow: CMakeFiles/quantumflow.dir/build.make
 quantumflow: CMakeFiles/quantumflow.dir/compiler_depend.ts
 quantumflow: /usr/lib/libvulkan.so
-quantumflow: /usr/lib/libSDL2main.a
-quantumflow: /usr/lib/libSDL2-2.0.so.0.3200.70
+quantumflow: /usr/lib/libglfw.so.3.5
 quantumflow: third_party/vk-bootstrap/libvk-bootstrap.a
 quantumflow: CMakeFiles/quantumflow.dir/link.txt
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir=/home/snwy/projects/QuantumFlow/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_6) "Linking CXX executable quantumflow"
