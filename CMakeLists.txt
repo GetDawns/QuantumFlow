@@ -15,16 +15,29 @@ find_package(glfw3 REQUIRED)
 
 add_subdirectory(third_party/vk-bootstrap)
 
+set(IMGUI_DIR third_party/imgui)
+set(IMGUI_SOURCES
+    ${IMGUI_DIR}/imgui.cpp
+    ${IMGUI_DIR}/imgui_draw.cpp
+    ${IMGUI_DIR}/imgui_tables.cpp
+    ${IMGUI_DIR}/imgui_widgets.cpp
+    ${IMGUI_DIR}/backends/imgui_impl_glfw.cpp
+    ${IMGUI_DIR}/backends/imgui_impl_vulkan.cpp
+)
+
 add_executable(quantumflow
     main.cpp
     quantum/QuantumRegister.cpp
     quantum/Gate.cpp
     algorithms/Grover.cpp
     engine/VulkanEngine.cpp
+    ${IMGUI_SOURCES}
 )
 
-target_include_directories(quantumflow PRIVATE 
+target_include_directories(quantumflow PRIVATE
     ${CMAKE_SOURCE_DIR}
+    ${IMGUI_DIR}
+    ${IMGUI_DIR}/backends
 )
 
 target_link_libraries(quantumflow PRIVATE

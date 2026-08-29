@@ -4,6 +4,9 @@
 #include <vulkan/vulkan.h>
 #include <string>
 #include <vector>
+#include "imgui.h"
+#include "imgui_impl_glfw.h"
+#include "imgui_impl_vulkan.h"
 
 class VulkanEngine
 {
@@ -42,4 +45,8 @@ private:
     void initCommands();
     void initSyncStructures();
     void draw();
+    void applyTheme();
+    VkDescriptorPool imguiPool = VK_NULL_HANDLE;
+
+    void initImGui();
 };

@@ -5,12 +5,13 @@
 
 void VulkanEngine::init()
 {
-   initWindow();
-   initVulkan();
-   initSwapchain();
-   initCommands();
-   initSyncStructures();
-   isInitialized = true;
+    initWindow();
+    initVulkan();
+    initSwapchain();
+    initCommands();
+    initSyncStructures();
+    initImGui();
+    isInitialized = true;
 }
 
 void VulkanEngine::initWindow()
@@ -50,6 +51,11 @@ void VulkanEngine::cleanup()
 {
     if (isInitialized)
     {
+        vkDeviceWaitIdle(device);
+        ImGui_ImplVulkan_Shutdown();
+        ImGui_ImplGlfw_Shutdown();
+        ImGui::DestroyContext();
+        vkDestroyDescriptorPool(device, imguiPool, nullptr);
         vkDestroySwapchainKHR(device, swapchain, nullptr);
         vkDestroyDevice(device, nullptr);
         vkDestroySurfaceKHR(instance, surface, nullptr);
@@ -146,17 +152,58 @@ void VulkanEngine::initSyncStructures()
     std::cout << "Sync structures initialized\n";
 }
 
+void VulkanEngine::initImGui()
+{
+    VkDescriptorPoolSize poolSizes[] = {
+        { VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, 1000 },
+    };
+
+    VkDescriptorPoolCreateInfo poolInfo{};
+    poolInfo.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO;
+    poolInfo.flags = VK_DESCRIPTOR_POOL_CREATE_FREE_DESCRIPTOR_SET_BIT;
+    poolInfo.maxSets = 1000;
+    poolInfo.poolSizeCount = (uint32_t)std::size(poolSizes);
+    poolInfo.pPoolSizes = poolSizes;
+
+    vkCreateDescriptorPool(device, &poolInfo, nullptr, &imguiPool);
+
+    ImGui::CreateContext();
+    applyTheme();
+    ImGui::StyleColorsDark();
+
+    ImGui_ImplGlfw_InitForVulkan(window, true);
+
+    ImGui_ImplVulkan_InitInfo initInfo{};
+    initInfo.ApiVersion = VK_API_VERSION_1_3;
+    initInfo.Instance = instance;
+    initInfo.PhysicalDevice = physicalDevice;
+    initInfo.Device = device;
+    initInfo.QueueFamily = graphicsQueueFamily;
+    initInfo.Queue = graphicsQueue;
+    initInfo.DescriptorPool = imguiPool;
+    initInfo.MinImageCount = 2;
+    initInfo.ImageCount = (uint32_t)swapchainImages.size();
+    initInfo.UseDynamicRendering = true;
+
+    initInfo.PipelineInfoMain.PipelineRenderingCreateInfo.sType =
+        VK_STRUCTURE_TYPE_PIPELINE_RENDERING_CREATE_INFO_KHR;
+    initInfo.PipelineInfoMain.PipelineRenderingCreateInfo.colorAttachmentCount = 1;
+    initInfo.PipelineInfoMain.PipelineRenderingCreateInfo.pColorAttachmentFormats =
+        &swapchainImageFormat;
+
+    ImGui_ImplVulkan_Init(&initInfo);
+
+    std::cout << "ImGui initialized\n";
+}
+
 void VulkanEngine::draw()
 {
-    // wait for GPU to finish previous frame
     vkWaitForFences(device, 1, &renderFence, true, 1000000000);
     vkResetFences(device, 1, &renderFence);
 
-    // get next swapchain image
     uint32_t swapchainImageIndex;
     vkAcquireNextImageKHR(device, swapchain, 1000000000, presentSemaphore, nullptr, &swapchainImageIndex);
 
-    // reset and begin command buffer
     vkResetCommandBuffer(mainCommandBuffer, 0);
 
     VkCommandBufferBeginInfo cmdBeginInfo{};
@@ -164,46 +211,150 @@ void VulkanEngine::draw()
     cmdBeginInfo.flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT;
     vkBeginCommandBuffer(mainCommandBuffer, &cmdBeginInfo);
 
-    // transition image to transfer dst layout
     VkImageMemoryBarrier imageBarrier{};
     imageBarrier.sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER;
     imageBarrier.oldLayout = VK_IMAGE_LAYOUT_UNDEFINED;
-    imageBarrier.newLayout = VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL;
+    imageBarrier.newLayout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
     imageBarrier.image = swapchainImages[swapchainImageIndex];
     imageBarrier.subresourceRange.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
     imageBarrier.subresourceRange.levelCount = 1;
     imageBarrier.subresourceRange.layerCount = 1;
     imageBarrier.srcAccessMask = 0;
-    imageBarrier.dstAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT;
+    imageBarrier.dstAccessMask = VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT;
 
     vkCmdPipelineBarrier(mainCommandBuffer,
         VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT,
-        VK_PIPELINE_STAGE_TRANSFER_BIT,
+        VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT,
         0, 0, nullptr, 0, nullptr, 1, &imageBarrier);
 
-    // clear to a dark blue/cyan color
-    VkClearColorValue clearColor = { 0.0f, 0.1f, 0.2f, 1.0f };
-    VkImageSubresourceRange clearRange{};
-    clearRange.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
-    clearRange.levelCount = 1;
-    clearRange.layerCount = 1;
-    vkCmdClearColorImage(mainCommandBuffer, swapchainImages[swapchainImageIndex],
-        VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, &clearColor, 1, &clearRange);
+    VkRenderingAttachmentInfo colorAttachment{};
+    colorAttachment.sType = VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO;
+    colorAttachment.imageView = swapchainImageViews[swapchainImageIndex];
+    colorAttachment.imageLayout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
+    colorAttachment.loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR;
+    colorAttachment.storeOp = VK_ATTACHMENT_STORE_OP_STORE;
+    colorAttachment.clearValue.color = { 0.02f, 0.02f, 0.03f, 1.0f };
 
-    // transition to present layout
-    imageBarrier.oldLayout = VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL;
+    VkRenderingInfo renderingInfo{};
+    renderingInfo.sType = VK_STRUCTURE_TYPE_RENDERING_INFO;
+    renderingInfo.renderArea = { {0, 0}, {1280, 720} };
+    renderingInfo.layerCount = 1;
+    renderingInfo.colorAttachmentCount = 1;
+    renderingInfo.pColorAttachments = &colorAttachment;
+
+    vkCmdBeginRendering(mainCommandBuffer, &renderingInfo);
+
+    ImGui_ImplVulkan_NewFrame();
+    ImGui_ImplGlfw_NewFrame();
+    ImGui::NewFrame();
+
+    // left panel
+    ImGui::SetNextWindowPos(ImVec2(0, 0));
+    ImGui::SetNextWindowSize(ImVec2(280, 720));
+    ImGui::Begin("##left", nullptr,
+        ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove |
+        ImGuiWindowFlags_NoTitleBar);
+
+    ImGui::TextColored(ImVec4(0.0f, 0.83f, 1.0f, 1.0f), "QUBIT STATE");
+    ImGui::Separator();
+    ImGui::Spacing();
+
+    ImGui::Text("Register");  ImGui::SameLine(100); ImGui::Text("3 qubits");
+    ImGui::Text("Algorithm"); ImGui::SameLine(100); ImGui::Text("Grover");
+    ImGui::Text("Target");    ImGui::SameLine(100); ImGui::Text("|6>");
+    ImGui::Spacing();
+    ImGui::Separator();
+    ImGui::Spacing();
+
+    ImGui::TextColored(ImVec4(0.0f, 0.83f, 1.0f, 1.0f), "AMPLITUDES");
+    ImGui::Spacing();
+
+    float probs[8] = { 0.125f, 0.125f, 0.125f, 0.125f, 0.125f, 0.125f, 0.125f, 0.125f };
+    for (int i = 0; i < 8; i++)
+    {
+        char label[16];
+        snprintf(label, sizeof(label), "|%d>", i);
+        ImGui::Text("%-4s", label);
+        ImGui::SameLine(50);
+        char bar_id[16];
+        snprintf(bar_id, sizeof(bar_id), "##prob%d", i);
+        ImGui::ProgressBar(probs[i], ImVec2(160, 12), "");
+        ImGui::SameLine();
+        ImGui::Text("%.4f", probs[i]);
+    }
+
+    ImGui::Spacing();
+    ImGui::Separator();
+    ImGui::Spacing();
+    ImGui::TextColored(ImVec4(0.0f, 0.83f, 1.0f, 1.0f), "METRICS");
+    ImGui::Spacing();
+    ImGui::Text("Fidelity");  ImGui::SameLine(100); ImGui::Text("1.0000");
+    ImGui::Text("Entropy");   ImGui::SameLine(100); ImGui::Text("3.0000");
+    ImGui::Text("Coherence"); ImGui::SameLine(100); ImGui::Text("100%%");
+
+    ImGui::End();
+
+    // right panel
+    ImGui::SetNextWindowPos(ImVec2(980, 0));
+    ImGui::SetNextWindowSize(ImVec2(300, 720));
+    ImGui::Begin("##right", nullptr,
+        ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove |
+        ImGuiWindowFlags_NoTitleBar);
+
+    ImGui::TextColored(ImVec4(0.0f, 0.83f, 1.0f, 1.0f), "CONTROLS");
+    ImGui::Separator();
+    ImGui::Spacing();
+
+    ImGui::TextColored(ImVec4(0.0f, 0.83f, 1.0f, 1.0f), "GATES");
+    ImGui::Spacing();
+    if (ImGui::Button("Hadamard (H)", ImVec2(260, 28))) {}
+    ImGui::Spacing();
+    if (ImGui::Button("Pauli-X", ImVec2(260, 28))) {}
+    ImGui::Spacing();
+    if (ImGui::Button("Pauli-Z", ImVec2(260, 28))) {}
+    ImGui::Spacing();
+    if (ImGui::Button("CNOT", ImVec2(260, 28))) {}
+    ImGui::Spacing();
+    ImGui::Separator();
+    ImGui::Spacing();
+
+    ImGui::TextColored(ImVec4(0.0f, 0.83f, 1.0f, 1.0f), "ALGORITHM");
+    ImGui::Spacing();
+    if (ImGui::Button("Run Grover Search", ImVec2(260, 32))) {}
+    ImGui::Spacing();
+    if (ImGui::Button("Reset Register", ImVec2(260, 28))) {}
+    ImGui::Spacing();
+    ImGui::Separator();
+    ImGui::Spacing();
+
+    ImGui::TextColored(ImVec4(0.0f, 0.83f, 1.0f, 1.0f), "NOISE");
+    ImGui::Spacing();
+    static float noise = 0.0f;
+    static float decoherence = 0.0f;
+    ImGui::Text("Noise");
+    ImGui::SliderFloat("##noise", &noise, 0.0f, 1.0f);
+    ImGui::Text("Decoherence");
+    ImGui::SliderFloat("##decoherence", &decoherence, 0.0f, 1.0f);
+
+    ImGui::End();
+
+    ImGui::Render();
+    ImGui_ImplVulkan_RenderDrawData(ImGui::GetDrawData(), mainCommandBuffer);
+
+    vkCmdEndRendering(mainCommandBuffer);
+
+    imageBarrier.oldLayout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
     imageBarrier.newLayout = VK_IMAGE_LAYOUT_PRESENT_SRC_KHR;
-    imageBarrier.srcAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT;
+    imageBarrier.srcAccessMask = VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT;
     imageBarrier.dstAccessMask = 0;
 
     vkCmdPipelineBarrier(mainCommandBuffer,
-        VK_PIPELINE_STAGE_TRANSFER_BIT,
+        VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT,
         VK_PIPELINE_STAGE_BOTTOM_OF_PIPE_BIT,
         0, 0, nullptr, 0, nullptr, 1, &imageBarrier);
 
     vkEndCommandBuffer(mainCommandBuffer);
 
-    // submit
     VkSubmitInfo submit{};
     submit.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO;
     VkPipelineStageFlags waitStage = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT;
@@ -217,7 +368,6 @@ void VulkanEngine::draw()
 
     vkQueueSubmit(graphicsQueue, 1, &submit, renderFence);
 
-    // present
     VkPresentInfoKHR presentInfo{};
     presentInfo.sType = VK_STRUCTURE_TYPE_PRESENT_INFO_KHR;
     presentInfo.swapchainCount = 1;
@@ -229,4 +379,69 @@ void VulkanEngine::draw()
     vkQueuePresentKHR(graphicsQueue, &presentInfo);
 
     frameNumber++;
+}
+
+void VulkanEngine::applyTheme()
+{
+    ImGuiStyle& style = ImGui::GetStyle();
+    ImVec4* colors = style.Colors;
+
+    // base colors
+    colors[ImGuiCol_WindowBg] = ImVec4(0.08f, 0.08f, 0.10f, 1.00f);
+    colors[ImGuiCol_ChildBg] = ImVec4(0.06f, 0.06f, 0.08f, 1.00f);
+    colors[ImGuiCol_PopupBg] = ImVec4(0.08f, 0.08f, 0.10f, 1.00f);
+    colors[ImGuiCol_Border] = ImVec4(0.15f, 0.15f, 0.20f, 1.00f);
+    colors[ImGuiCol_FrameBg] = ImVec4(0.10f, 0.10f, 0.14f, 1.00f);
+    colors[ImGuiCol_FrameBgHovered] = ImVec4(0.14f, 0.14f, 0.18f, 1.00f);
+    colors[ImGuiCol_FrameBgActive] = ImVec4(0.16f, 0.16f, 0.22f, 1.00f);
+
+    // title bar - dark, accent line via border
+    colors[ImGuiCol_TitleBg] = ImVec4(0.06f, 0.06f, 0.08f, 1.00f);
+    colors[ImGuiCol_TitleBgActive] = ImVec4(0.06f, 0.06f, 0.08f, 1.00f);
+    colors[ImGuiCol_TitleBgCollapsed] = ImVec4(0.06f, 0.06f, 0.08f, 1.00f);
+    colors[ImGuiCol_PlotHistogram] = ImVec4(0.00f, 0.83f, 1.0f, 1.00f);
+
+    // cyan accent
+    colors[ImGuiCol_CheckMark] = ImVec4(0.00f, 0.83f, 1.00f, 1.00f);
+    colors[ImGuiCol_SliderGrab] = ImVec4(0.00f, 0.83f, 1.00f, 1.00f);
+    colors[ImGuiCol_SliderGrabActive] = ImVec4(0.00f, 0.70f, 0.90f, 1.00f);
+    colors[ImGuiCol_Button] = ImVec4(0.10f, 0.10f, 0.14f, 1.00f);
+    colors[ImGuiCol_ButtonHovered] = ImVec4(0.00f, 0.83f, 1.00f, 0.20f);
+    colors[ImGuiCol_ButtonActive] = ImVec4(0.00f, 0.83f, 1.00f, 0.40f);
+    colors[ImGuiCol_Header] = ImVec4(0.00f, 0.83f, 1.00f, 0.15f);
+    colors[ImGuiCol_HeaderHovered] = ImVec4(0.00f, 0.83f, 1.00f, 0.25f);
+    colors[ImGuiCol_HeaderActive] = ImVec4(0.00f, 0.83f, 1.00f, 0.35f);
+    colors[ImGuiCol_SeparatorActive] = ImVec4(0.00f, 0.83f, 1.00f, 1.00f);
+    colors[ImGuiCol_SeparatorHovered] = ImVec4(0.00f, 0.83f, 1.00f, 0.50f);
+
+    // text
+    colors[ImGuiCol_Text] = ImVec4(0.88f, 0.88f, 0.88f, 1.00f);
+    colors[ImGuiCol_TextDisabled] = ImVec4(0.40f, 0.40f, 0.45f, 1.00f);
+
+    // scrollbar
+    colors[ImGuiCol_ScrollbarBg] = ImVec4(0.06f, 0.06f, 0.08f, 1.00f);
+    colors[ImGuiCol_ScrollbarGrab] = ImVec4(0.15f, 0.15f, 0.20f, 1.00f);
+    colors[ImGuiCol_ScrollbarGrabHovered] = ImVec4(0.20f, 0.20f, 0.26f, 1.00f);
+
+    // tab
+    colors[ImGuiCol_Tab] = ImVec4(0.08f, 0.08f, 0.10f, 1.00f);
+    colors[ImGuiCol_TabHovered] = ImVec4(0.00f, 0.83f, 1.00f, 0.20f);
+    colors[ImGuiCol_TabSelected] = ImVec4(0.10f, 0.10f, 0.14f, 1.00f);
+
+    // style
+    style.WindowRounding = 0.0f;
+    style.ChildRounding = 0.0f;
+    style.FrameRounding = 2.0f;
+    style.GrabRounding = 2.0f;
+    style.TabRounding = 0.0f;
+    style.ScrollbarRounding = 0.0f;
+    style.WindowBorderSize = 1.0f;
+    style.FrameBorderSize = 0.0f;
+    style.ItemSpacing = ImVec2(8.0f, 6.0f);
+    style.ItemInnerSpacing = ImVec2(6.0f, 4.0f);
+    style.FramePadding = ImVec2(8.0f, 4.0f);
+    style.WindowPadding = ImVec2(10.0f, 10.0f);
+    style.IndentSpacing = 16.0f;
+    style.ScrollbarSize = 10.0f;
+    style.GrabMinSize = 8.0f;
 }

@@ -87,7 +87,7 @@
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <ClCompile>
-      <AdditionalIncludeDirectories>C:\Users\bayro\QuantumFlow;C:\Users\bayro\QuantumFlow\third_party\vk-bootstrap\src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>C:\Users\bayro\QuantumFlow;C:\Users\bayro\QuantumFlow\third_party\imgui;C:\Users\bayro\QuantumFlow\third_party\imgui\backends;C:\Users\bayro\QuantumFlow\third_party\vk-bootstrap\src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <AdditionalOptions>%(AdditionalOptions) /external:I "C:/Users/bayro/vcpkg/installed/x64-windows/include"</AdditionalOptions>
       <AssemblerListingLocation>$(IntDir)</AssemblerListingLocation>
       <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
@@ -115,10 +115,10 @@
     </ClCompile>
     <ResourceCompile>
       <PreprocessorDefinitions>%(PreprocessorDefinitions);WIN32;_DEBUG;_WINDOWS;GLFW_DLL;CMAKE_INTDIR=\"Debug\"</PreprocessorDefinitions>
-      <AdditionalIncludeDirectories>C:\Users\bayro\QuantumFlow;C:\Users\bayro\QuantumFlow\third_party\vk-bootstrap\src;C:\Users\bayro\vcpkg\installed\x64-windows\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>C:\Users\bayro\QuantumFlow;C:\Users\bayro\QuantumFlow\third_party\imgui;C:\Users\bayro\QuantumFlow\third_party\imgui\backends;C:\Users\bayro\QuantumFlow\third_party\vk-bootstrap\src;C:\Users\bayro\vcpkg\installed\x64-windows\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ResourceCompile>
     <Midl>
-      <AdditionalIncludeDirectories>C:\Users\bayro\QuantumFlow;C:\Users\bayro\QuantumFlow\third_party\vk-bootstrap\src;C:\Users\bayro\vcpkg\installed\x64-windows\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>C:\Users\bayro\QuantumFlow;C:\Users\bayro\QuantumFlow\third_party\imgui;C:\Users\bayro\QuantumFlow\third_party\imgui\backends;C:\Users\bayro\QuantumFlow\third_party\vk-bootstrap\src;C:\Users\bayro\vcpkg\installed\x64-windows\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <OutputDirectory>$(ProjectDir)/$(IntDir)</OutputDirectory>
       <HeaderFileName>%(Filename).h</HeaderFileName>
       <TypeLibraryName>%(Filename).tlb</TypeLibraryName>
@@ -157,7 +157,7 @@ if %errorlevel% neq 0 goto :VCEnd</Command>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <ClCompile>
-      <AdditionalIncludeDirectories>C:\Users\bayro\QuantumFlow;C:\Users\bayro\QuantumFlow\third_party\vk-bootstrap\src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>C:\Users\bayro\QuantumFlow;C:\Users\bayro\QuantumFlow\third_party\imgui;C:\Users\bayro\QuantumFlow\third_party\imgui\backends;C:\Users\bayro\QuantumFlow\third_party\vk-bootstrap\src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <AdditionalOptions>%(AdditionalOptions) /external:I "C:/Users/bayro/vcpkg/installed/x64-windows/include"</AdditionalOptions>
       <AssemblerListingLocation>$(IntDir)</AssemblerListingLocation>
       <BasicRuntimeChecks>Default</BasicRuntimeChecks>
@@ -186,10 +186,10 @@ if %errorlevel% neq 0 goto :VCEnd</Command>
     </ClCompile>
     <ResourceCompile>
       <PreprocessorDefinitions>%(PreprocessorDefinitions);WIN32;_WINDOWS;NDEBUG;GLFW_DLL;CMAKE_INTDIR=\"Release\"</PreprocessorDefinitions>
-      <AdditionalIncludeDirectories>C:\Users\bayro\QuantumFlow;C:\Users\bayro\QuantumFlow\third_party\vk-bootstrap\src;C:\Users\bayro\vcpkg\installed\x64-windows\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>C:\Users\bayro\QuantumFlow;C:\Users\bayro\QuantumFlow\third_party\imgui;C:\Users\bayro\QuantumFlow\third_party\imgui\backends;C:\Users\bayro\QuantumFlow\third_party\vk-bootstrap\src;C:\Users\bayro\vcpkg\installed\x64-windows\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ResourceCompile>
     <Midl>
-      <AdditionalIncludeDirectories>C:\Users\bayro\QuantumFlow;C:\Users\bayro\QuantumFlow\third_party\vk-bootstrap\src;C:\Users\bayro\vcpkg\installed\x64-windows\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>C:\Users\bayro\QuantumFlow;C:\Users\bayro\QuantumFlow\third_party\imgui;C:\Users\bayro\QuantumFlow\third_party\imgui\backends;C:\Users\bayro\QuantumFlow\third_party\vk-bootstrap\src;C:\Users\bayro\vcpkg\installed\x64-windows\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <OutputDirectory>$(ProjectDir)/$(IntDir)</OutputDirectory>
       <HeaderFileName>%(Filename).h</HeaderFileName>
       <TypeLibraryName>%(Filename).tlb</TypeLibraryName>
@@ -228,7 +228,7 @@ if %errorlevel% neq 0 goto :VCEnd</Command>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='MinSizeRel|x64'">
     <ClCompile>
-      <AdditionalIncludeDirectories>C:\Users\bayro\QuantumFlow;C:\Users\bayro\QuantumFlow\third_party\vk-bootstrap\src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>C:\Users\bayro\QuantumFlow;C:\Users\bayro\QuantumFlow\third_party\imgui;C:\Users\bayro\QuantumFlow\third_party\imgui\backends;C:\Users\bayro\QuantumFlow\third_party\vk-bootstrap\src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <AdditionalOptions>%(AdditionalOptions) /external:I "C:/Users/bayro/vcpkg/installed/x64-windows/include"</AdditionalOptions>
       <AssemblerListingLocation>$(IntDir)</AssemblerListingLocation>
       <BasicRuntimeChecks>Default</BasicRuntimeChecks>
@@ -257,10 +257,10 @@ if %errorlevel% neq 0 goto :VCEnd</Command>
     </ClCompile>
     <ResourceCompile>
       <PreprocessorDefinitions>%(PreprocessorDefinitions);WIN32;_WINDOWS;NDEBUG;GLFW_DLL;CMAKE_INTDIR=\"MinSizeRel\"</PreprocessorDefinitions>
-      <AdditionalIncludeDirectories>C:\Users\bayro\QuantumFlow;C:\Users\bayro\QuantumFlow\third_party\vk-bootstrap\src;C:\Users\bayro\vcpkg\installed\x64-windows\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>C:\Users\bayro\QuantumFlow;C:\Users\bayro\QuantumFlow\third_party\imgui;C:\Users\bayro\QuantumFlow\third_party\imgui\backends;C:\Users\bayro\QuantumFlow\third_party\vk-bootstrap\src;C:\Users\bayro\vcpkg\installed\x64-windows\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ResourceCompile>
     <Midl>
-      <AdditionalIncludeDirectories>C:\Users\bayro\QuantumFlow;C:\Users\bayro\QuantumFlow\third_party\vk-bootstrap\src;C:\Users\bayro\vcpkg\installed\x64-windows\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>C:\Users\bayro\QuantumFlow;C:\Users\bayro\QuantumFlow\third_party\imgui;C:\Users\bayro\QuantumFlow\third_party\imgui\backends;C:\Users\bayro\QuantumFlow\third_party\vk-bootstrap\src;C:\Users\bayro\vcpkg\installed\x64-windows\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <OutputDirectory>$(ProjectDir)/$(IntDir)</OutputDirectory>
       <HeaderFileName>%(Filename).h</HeaderFileName>
       <TypeLibraryName>%(Filename).tlb</TypeLibraryName>
@@ -299,7 +299,7 @@ if %errorlevel% neq 0 goto :VCEnd</Command>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='RelWithDebInfo|x64'">
     <ClCompile>
-      <AdditionalIncludeDirectories>C:\Users\bayro\QuantumFlow;C:\Users\bayro\QuantumFlow\third_party\vk-bootstrap\src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>C:\Users\bayro\QuantumFlow;C:\Users\bayro\QuantumFlow\third_party\imgui;C:\Users\bayro\QuantumFlow\third_party\imgui\backends;C:\Users\bayro\QuantumFlow\third_party\vk-bootstrap\src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <AdditionalOptions>%(AdditionalOptions) /external:I "C:/Users/bayro/vcpkg/installed/x64-windows/include"</AdditionalOptions>
       <AssemblerListingLocation>$(IntDir)</AssemblerListingLocation>
       <BasicRuntimeChecks>Default</BasicRuntimeChecks>
@@ -327,10 +327,10 @@ if %errorlevel% neq 0 goto :VCEnd</Command>
     </ClCompile>
     <ResourceCompile>
       <PreprocessorDefinitions>%(PreprocessorDefinitions);WIN32;_WINDOWS;NDEBUG;GLFW_DLL;CMAKE_INTDIR=\"RelWithDebInfo\"</PreprocessorDefinitions>
-      <AdditionalIncludeDirectories>C:\Users\bayro\QuantumFlow;C:\Users\bayro\QuantumFlow\third_party\vk-bootstrap\src;C:\Users\bayro\vcpkg\installed\x64-windows\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>C:\Users\bayro\QuantumFlow;C:\Users\bayro\QuantumFlow\third_party\imgui;C:\Users\bayro\QuantumFlow\third_party\imgui\backends;C:\Users\bayro\QuantumFlow\third_party\vk-bootstrap\src;C:\Users\bayro\vcpkg\installed\x64-windows\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ResourceCompile>
     <Midl>
-      <AdditionalIncludeDirectories>C:\Users\bayro\QuantumFlow;C:\Users\bayro\QuantumFlow\third_party\vk-bootstrap\src;C:\Users\bayro\vcpkg\installed\x64-windows\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>C:\Users\bayro\QuantumFlow;C:\Users\bayro\QuantumFlow\third_party\imgui;C:\Users\bayro\QuantumFlow\third_party\imgui\backends;C:\Users\bayro\QuantumFlow\third_party\vk-bootstrap\src;C:\Users\bayro\vcpkg\installed\x64-windows\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <OutputDirectory>$(ProjectDir)/$(IntDir)</OutputDirectory>
       <HeaderFileName>%(Filename).h</HeaderFileName>
       <TypeLibraryName>%(Filename).tlb</TypeLibraryName>
@@ -430,6 +430,12 @@ if %errorlevel% neq 0 goto :VCEnd</Command>
     <ClCompile Include="C:\Users\bayro\QuantumFlow\quantum\Gate.cpp" />
     <ClCompile Include="C:\Users\bayro\QuantumFlow\algorithms\Grover.cpp" />
     <ClCompile Include="C:\Users\bayro\QuantumFlow\engine\VulkanEngine.cpp" />
+    <ClCompile Include="C:\Users\bayro\QuantumFlow\third_party\imgui\imgui.cpp" />
+    <ClCompile Include="C:\Users\bayro\QuantumFlow\third_party\imgui\imgui_draw.cpp" />
+    <ClCompile Include="C:\Users\bayro\QuantumFlow\third_party\imgui\imgui_tables.cpp" />
+    <ClCompile Include="C:\Users\bayro\QuantumFlow\third_party\imgui\imgui_widgets.cpp" />
+    <ClCompile Include="C:\Users\bayro\QuantumFlow\third_party\imgui\backends\imgui_impl_glfw.cpp" />
+    <ClCompile Include="C:\Users\bayro\QuantumFlow\third_party\imgui\backends\imgui_impl_vulkan.cpp" />
   </ItemGroup>
   <ItemGroup />
   <ItemGroup>
