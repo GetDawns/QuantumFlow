@@ -7,12 +7,18 @@
 #include "imgui.h"
 #include "imgui_impl_glfw.h"
 #include "imgui_impl_vulkan.h"
+#include "quantum/QuantumRegister.h"
+#include "quantum/Gate.h"
+#include "algorithms/Grover.h"
 
 class VulkanEngine
 {
 public:
     bool isInitialized = false;
     int frameNumber = 0;
+    QuantumRegister* qreg = nullptr;
+    int groverTarget = 6;
+    int numQubits = 3;
 
     GLFWwindow* window = nullptr;
     VkInstance instance = VK_NULL_HANDLE;
@@ -47,6 +53,5 @@ private:
     void draw();
     void applyTheme();
     VkDescriptorPool imguiPool = VK_NULL_HANDLE;
-
     void initImGui();
 };

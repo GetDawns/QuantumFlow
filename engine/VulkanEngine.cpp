@@ -1,7 +1,12 @@
 #include "VulkanEngine.h"
 #include <stdexcept>
 #include <iostream>
+#include <cmath>
 #include "VkBootstrap.h"
+
+#ifndef M_PI
+#define M_PI 3.14159265358979323846
+#endif
 
 void VulkanEngine::init()
 {
@@ -12,6 +17,7 @@ void VulkanEngine::init()
     initSyncStructures();
     initImGui();
     isInitialized = true;
+    qreg = new QuantumRegister(numQubits);
 }
 
 void VulkanEngine::initWindow()
@@ -259,9 +265,9 @@ void VulkanEngine::draw()
     ImGui::Separator();
     ImGui::Spacing();
 
-    ImGui::Text("Register");  ImGui::SameLine(100); ImGui::Text("3 qubits");
+    ImGui::Text("Register");  ImGui::SameLine(100); ImGui::Text("%d qubits", numQubits);
     ImGui::Text("Algorithm"); ImGui::SameLine(100); ImGui::Text("Grover");
-    ImGui::Text("Target");    ImGui::SameLine(100); ImGui::Text("|6>");
+    ImGui::Text("Target");    ImGui::SameLine(100); ImGui::Text("|%d>", groverTarget);
     ImGui::Spacing();
     ImGui::Separator();
     ImGui::Spacing();
@@ -269,8 +275,12 @@ void VulkanEngine::draw()
     ImGui::TextColored(ImVec4(0.0f, 0.83f, 1.0f, 1.0f), "AMPLITUDES");
     ImGui::Spacing();
 
-    float probs[8] = { 0.125f, 0.125f, 0.125f, 0.125f, 0.125f, 0.125f, 0.125f, 0.125f };
-    for (int i = 0; i < 8; i++)
+    int stateCount = 1 << numQubits;
+    std::vector<float> probs(stateCount);
+    for (int i = 0; i < stateCount; i++)
+        probs[i] = (float)std::norm(qreg->amplitudes[i]);
+
+    for (int i = 0; i < stateCount; i++)
     {
         char label[16];
         snprintf(label, sizeof(label), "|%d>", i);
@@ -307,22 +317,53 @@ void VulkanEngine::draw()
 
     ImGui::TextColored(ImVec4(0.0f, 0.83f, 1.0f, 1.0f), "GATES");
     ImGui::Spacing();
-    if (ImGui::Button("Hadamard (H)", ImVec2(260, 28))) {}
+
+    if (ImGui::Button("Hadamard (H)", ImVec2(260, 28)))
+    {
+        for (int i = 0; i < numQubits; i++)
+            qreg->applyGate(Gate::tensorProduct(Gate::H(), i, numQubits));
+    }
     ImGui::Spacing();
-    if (ImGui::Button("Pauli-X", ImVec2(260, 28))) {}
+
+    if (ImGui::Button("Pauli-X", ImVec2(260, 28)))
+        qreg->applyGate(Gate::tensorProduct(Gate::X(), 0, numQubits));
     ImGui::Spacing();
-    if (ImGui::Button("Pauli-Z", ImVec2(260, 28))) {}
+
+    if (ImGui::Button("Pauli-Z", ImVec2(260, 28)))
+        qreg->applyGate(Gate::tensorProduct(Gate::Z(), 0, numQubits));
     ImGui::Spacing();
-    if (ImGui::Button("CNOT", ImVec2(260, 28))) {}
+
+    if (ImGui::Button("CNOT", ImVec2(260, 28)))
+        qreg->applyGate(Gate::CNOT());
     ImGui::Spacing();
+
     ImGui::Separator();
     ImGui::Spacing();
 
     ImGui::TextColored(ImVec4(0.0f, 0.83f, 1.0f, 1.0f), "ALGORITHM");
     ImGui::Spacing();
-    if (ImGui::Button("Run Grover Search", ImVec2(260, 32))) {}
+
+    if (ImGui::Button("Run Grover Search", ImVec2(260, 32)))
+    {
+        delete qreg;
+        qreg = new QuantumRegister(numQubits);
+        int size = 1 << numQubits;
+        for (int i = 0; i < numQubits; i++)
+            qreg->applyGate(Gate::tensorProduct(Gate::H(), i, numQubits));
+        int iterations = (int)std::round(M_PI / 4.0 * std::sqrt(size));
+        for (int i = 0; i < iterations; i++)
+        {
+            qreg->applyGate(Gate::oracle(groverTarget, size));
+            qreg->applyGate(Gate::diffusion(size));
+        }
+    }
     ImGui::Spacing();
-    if (ImGui::Button("Reset Register", ImVec2(260, 28))) {}
+
+    if (ImGui::Button("Reset Register", ImVec2(260, 28)))
+    {
+        delete qreg;
+        qreg = new QuantumRegister(numQubits);
+    }
     ImGui::Spacing();
     ImGui::Separator();
     ImGui::Spacing();
