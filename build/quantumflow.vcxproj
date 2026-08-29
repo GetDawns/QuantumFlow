@@ -430,6 +430,7 @@ if %errorlevel% neq 0 goto :VCEnd</Command>
     <ClCompile Include="C:\Users\bayro\QuantumFlow\quantum\Gate.cpp" />
     <ClCompile Include="C:\Users\bayro\QuantumFlow\algorithms\Grover.cpp" />
     <ClCompile Include="C:\Users\bayro\QuantumFlow\engine\VulkanEngine.cpp" />
+    <ClCompile Include="C:\Users\bayro\QuantumFlow\engine\ParticleSystem.cpp" />
     <ClCompile Include="C:\Users\bayro\QuantumFlow\third_party\imgui\imgui.cpp" />
     <ClCompile Include="C:\Users\bayro\QuantumFlow\third_party\imgui\imgui_draw.cpp" />
     <ClCompile Include="C:\Users\bayro\QuantumFlow\third_party\imgui\imgui_tables.cpp" />

@@ -16,6 +16,9 @@
     <ClCompile Include="C:\Users\bayro\QuantumFlow\engine\VulkanEngine.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="C:\Users\bayro\QuantumFlow\engine\ParticleSystem.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="C:\Users\bayro\QuantumFlow\third_party\imgui\imgui.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>

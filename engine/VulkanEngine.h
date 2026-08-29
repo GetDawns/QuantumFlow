@@ -10,6 +10,7 @@
 #include "quantum/QuantumRegister.h"
 #include "quantum/Gate.h"
 #include "algorithms/Grover.h"
+#include "engine/ParticleSystem.h"
 
 class VulkanEngine
 {
@@ -38,6 +39,8 @@ public:
     std::vector<VkImageView> swapchainImageViews;
     std::vector<VkFramebuffer> framebuffers;
     VkFormat swapchainImageFormat;
+    ParticleSystem particleSystem;
+    float lastTime = 0.0f;
 
     void init();
     void run();

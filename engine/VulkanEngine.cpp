@@ -18,6 +18,8 @@ void VulkanEngine::init()
     initImGui();
     isInitialized = true;
     qreg = new QuantumRegister(numQubits);
+    particleSystem.init();
+    lastTime = (float)glfwGetTime();
 }
 
 void VulkanEngine::initWindow()
@@ -49,6 +51,10 @@ void VulkanEngine::mainLoop()
     while (!glfwWindowShouldClose(window))
     {
         glfwPollEvents();
+        float currentTime = (float)glfwGetTime();
+        float dt = currentTime - lastTime;
+        lastTime = currentTime;
+        particleSystem.update(dt, qreg, numQubits);
         draw();
     }
 }
@@ -236,6 +242,7 @@ void VulkanEngine::draw()
     VkRenderingAttachmentInfo colorAttachment{};
     colorAttachment.sType = VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO;
     colorAttachment.imageView = swapchainImageViews[swapchainImageIndex];
+    colorAttachment.imageView = swapchainImageViews[swapchainImageIndex];
     colorAttachment.imageLayout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
     colorAttachment.loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR;
     colorAttachment.storeOp = VK_ATTACHMENT_STORE_OP_STORE;
@@ -253,6 +260,16 @@ void VulkanEngine::draw()
     ImGui_ImplVulkan_NewFrame();
     ImGui_ImplGlfw_NewFrame();
     ImGui::NewFrame();
+
+    // draw particles on canvas
+    ImDrawList* drawList = ImGui::GetForegroundDrawList();
+    for (const auto& p : particleSystem.particles)
+    {
+        float alpha = p.lifetime / p.maxLifetime;
+        ImU32 color = ImGui::ColorConvertFloat4ToU32(
+            ImVec4(p.r, p.g, p.b, alpha));
+        drawList->AddCircleFilled(ImVec2(p.x, p.y), 2.0f, color);
+    }
 
     // left panel
     ImGui::SetNextWindowPos(ImVec2(0, 0));

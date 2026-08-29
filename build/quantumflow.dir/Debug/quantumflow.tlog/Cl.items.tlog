@@ -3,6 +3,7 @@ C:\Users\bayro\QuantumFlow\quantum\QuantumRegister.cpp;C:\Users\bayro\QuantumFlo
 C:\Users\bayro\QuantumFlow\quantum\Gate.cpp;C:\Users\bayro\QuantumFlow\build\quantumflow.dir\Debug\Gate.obj
 C:\Users\bayro\QuantumFlow\algorithms\Grover.cpp;C:\Users\bayro\QuantumFlow\build\quantumflow.dir\Debug\Grover.obj
 C:\Users\bayro\QuantumFlow\engine\VulkanEngine.cpp;C:\Users\bayro\QuantumFlow\build\quantumflow.dir\Debug\VulkanEngine.obj
+C:\Users\bayro\QuantumFlow\engine\ParticleSystem.cpp;C:\Users\bayro\QuantumFlow\build\quantumflow.dir\Debug\ParticleSystem.obj
 C:\Users\bayro\QuantumFlow\third_party\imgui\imgui.cpp;C:\Users\bayro\QuantumFlow\build\quantumflow.dir\Debug\imgui.obj
 C:\Users\bayro\QuantumFlow\third_party\imgui\imgui_draw.cpp;C:\Users\bayro\QuantumFlow\build\quantumflow.dir\Debug\imgui_draw.obj
 C:\Users\bayro\QuantumFlow\third_party\imgui\imgui_tables.cpp;C:\Users\bayro\QuantumFlow\build\quantumflow.dir\Debug\imgui_tables.obj

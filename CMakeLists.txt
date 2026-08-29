@@ -31,6 +31,7 @@ add_executable(quantumflow
     quantum/Gate.cpp
     algorithms/Grover.cpp
     engine/VulkanEngine.cpp
+    engine/ParticleSystem.cpp
     ${IMGUI_SOURCES}
 )
 
