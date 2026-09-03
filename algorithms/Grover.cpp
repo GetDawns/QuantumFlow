@@ -24,10 +24,8 @@ int groverSearch(int numQubits, int target)
 
     //applying difusion
     qr.applyGate(Gate::diffusion(size));
-    
-    return qr.measure();
   }
-  
+
   //measure and return the result
   return qr.measure();
 }

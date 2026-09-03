@@ -33,7 +33,7 @@ public:
     VkCommandPool commandPool = VK_NULL_HANDLE;
     VkCommandBuffer mainCommandBuffer = VK_NULL_HANDLE;
     VkSemaphore presentSemaphore = VK_NULL_HANDLE;
-    VkSemaphore renderSemaphore = VK_NULL_HANDLE;
+    std::vector<VkSemaphore> renderSemaphores; // one per swapchain image, see draw()
     VkFence renderFence = VK_NULL_HANDLE;
     std::vector<VkImage> swapchainImages;
     std::vector<VkImageView> swapchainImageViews;

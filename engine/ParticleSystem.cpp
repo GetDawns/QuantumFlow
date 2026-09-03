@@ -1,4 +1,5 @@
 #include "ParticleSystem.h"
+#include <algorithm>
 #include <cmath>
 #include <random>
 

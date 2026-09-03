@@ -68,9 +68,15 @@ void VulkanEngine::cleanup()
         ImGui_ImplGlfw_Shutdown();
         ImGui::DestroyContext();
         vkDestroyDescriptorPool(device, imguiPool, nullptr);
+        vkDestroyFence(device, renderFence, nullptr);
+        vkDestroySemaphore(device, presentSemaphore, nullptr);
+        for (auto sem : renderSemaphores)
+            vkDestroySemaphore(device, sem, nullptr);
+        vkDestroyCommandPool(device, commandPool, nullptr);
         vkDestroySwapchainKHR(device, swapchain, nullptr);
         vkDestroyDevice(device, nullptr);
         vkDestroySurfaceKHR(instance, surface, nullptr);
+        vkDestroyInstance(instance, nullptr);
         glfwDestroyWindow(window);
         glfwTerminate();
     }
@@ -91,9 +97,14 @@ void VulkanEngine::initVulkan()
 
     glfwCreateWindowSurface(instance, window, nullptr, &surface);
 
+    VkPhysicalDeviceVulkan13Features features13{};
+    features13.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_3_FEATURES;
+    features13.dynamicRendering = VK_TRUE;
+
     vkb::PhysicalDeviceSelector selector{ vkb_inst };
     vkb::PhysicalDevice physDevice = selector
         .set_minimum_version(1, 3)
+        .set_required_features_13(features13)
         .set_surface(surface)
         .select()
         .value();
@@ -159,7 +170,14 @@ void VulkanEngine::initSyncStructures()
     semaphoreInfo.sType = VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO;
 
     vkCreateSemaphore(device, &semaphoreInfo, nullptr, &presentSemaphore);
-    vkCreateSemaphore(device, &semaphoreInfo, nullptr, &renderSemaphore);
+
+    // renderSemaphore has to be per swapchain image, not shared - the present
+    // engine can still be waiting on last frame's semaphore when we go to
+    // signal it again for a different image, which the validation layer
+    // (rightly) flags as a spec violation
+    renderSemaphores.resize(swapchainImages.size());
+    for (auto& sem : renderSemaphores)
+        vkCreateSemaphore(device, &semaphoreInfo, nullptr, &sem);
 
     std::cout << "Sync structures initialized\n";
 }
@@ -167,6 +185,8 @@ void VulkanEngine::initSyncStructures()
 void VulkanEngine::initImGui()
 {
     VkDescriptorPoolSize poolSizes[] = {
+        { VK_DESCRIPTOR_TYPE_SAMPLER, 1000 },
+        { VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE, 1000 },
         { VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, 1000 },
     };
 
@@ -303,8 +323,6 @@ void VulkanEngine::draw()
         snprintf(label, sizeof(label), "|%d>", i);
         ImGui::Text("%-4s", label);
         ImGui::SameLine(50);
-        char bar_id[16];
-        snprintf(bar_id, sizeof(bar_id), "##prob%d", i);
         ImGui::ProgressBar(probs[i], ImVec2(160, 12), "");
         ImGui::SameLine();
         ImGui::Text("%.4f", probs[i]);
@@ -420,7 +438,7 @@ void VulkanEngine::draw()
     submit.waitSemaphoreCount = 1;
     submit.pWaitSemaphores = &presentSemaphore;
     submit.signalSemaphoreCount = 1;
-    submit.pSignalSemaphores = &renderSemaphore;
+    submit.pSignalSemaphores = &renderSemaphores[swapchainImageIndex];
     submit.commandBufferCount = 1;
     submit.pCommandBuffers = &mainCommandBuffer;
 
@@ -431,7 +449,7 @@ void VulkanEngine::draw()
     presentInfo.swapchainCount = 1;
     presentInfo.pSwapchains = &swapchain;
     presentInfo.waitSemaphoreCount = 1;
-    presentInfo.pWaitSemaphores = &renderSemaphore;
+    presentInfo.pWaitSemaphores = &renderSemaphores[swapchainImageIndex];
     presentInfo.pImageIndices = &swapchainImageIndex;
 
     vkQueuePresentKHR(graphicsQueue, &presentInfo);
