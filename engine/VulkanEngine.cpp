@@ -362,6 +362,12 @@ void VulkanEngine::draw()
         ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove |
         ImGuiWindowFlags_NoTitleBar);
 
+    if (ImGui::Button(showExplanation ? "Hide Explanation" : "What am I looking at?", ImVec2(260, 28)))
+        showExplanation = !showExplanation;
+    ImGui::Spacing();
+    ImGui::Separator();
+    ImGui::Spacing();
+
     ImGui::TextColored(ImVec4(0.0f, 0.83f, 1.0f, 1.0f), "QUBIT STATE");
     ImGui::Separator();
     ImGui::Spacing();
@@ -439,6 +445,16 @@ void VulkanEngine::draw()
     ImGui::Separator();
     ImGui::Spacing();
 
+    ImGui::TextColored(ImVec4(0.0f, 0.83f, 1.0f, 1.0f), "MEASUREMENT");
+    ImGui::Spacing();
+
+    if (ImGui::Button("Measure", ImVec2(260, 28)))
+        qreg->measure();
+    ImGui::Spacing();
+
+    ImGui::Separator();
+    ImGui::Spacing();
+
     ImGui::TextColored(ImVec4(0.0f, 0.83f, 1.0f, 1.0f), "ALGORITHM");
     ImGui::Spacing();
 
@@ -477,6 +493,58 @@ void VulkanEngine::draw()
     ImGui::SliderFloat("##decoherence", &decoherence, 0.0f, 1.0f);
 
     ImGui::End();
+
+    if (showExplanation)
+    {
+        ImGui::SetNextWindowPos(ImVec2(displayW * 0.5f - 240.0f, displayH * 0.5f - 260.0f), ImGuiCond_FirstUseEver);
+        ImGui::SetNextWindowSize(ImVec2(480, 520), ImGuiCond_FirstUseEver);
+        ImGui::Begin("What am I looking at?", &showExplanation);
+
+        ImGui::TextWrapped(
+            "Each cluster of particles is one possible outcome for the qubit "
+            "register, labeled |0>, |1>, |2> and so on.");
+        ImGui::TextWrapped(
+            "How many particles show up in a cluster is proportional to that "
+            "outcome's probability - more particles, more likely. Each "
+            "particle's color comes from that outcome's phase, an extra piece "
+            "of quantum information beyond plain probability.");
+        ImGui::Spacing();
+        ImGui::Separator();
+        ImGui::Spacing();
+
+        ImGui::TextColored(ImVec4(0.0f, 0.83f, 1.0f, 1.0f), "Superposition - press Hadamard (H)");
+        ImGui::TextWrapped(
+            "A classical bit is 0 or 1. A qubit in superposition is a mix of "
+            "both until it's measured. Here that shows up as probability "
+            "spreading across more than one cluster instead of sitting in "
+            "just one.");
+        ImGui::Spacing();
+
+        ImGui::TextColored(ImVec4(0.0f, 0.83f, 1.0f, 1.0f), "Entanglement - press CNOT");
+        ImGui::TextWrapped(
+            "Two qubits become linked so that measuring one determines the "
+            "other, even though neither had a fixed value on its own. "
+            "Probability concentrates on the outcomes where those two qubits "
+            "agree.");
+        ImGui::Spacing();
+
+        ImGui::TextColored(ImVec4(0.0f, 0.83f, 1.0f, 1.0f), "Measurement - press Measure");
+        ImGui::TextWrapped(
+            "Right now the register can hold many possible outcomes at once. "
+            "Measuring forces it to land on exactly one - every particle "
+            "snaps into a single cluster. That's the collapse: it isn't "
+            "decided until you look.");
+        ImGui::Spacing();
+
+        ImGui::TextColored(ImVec4(0.0f, 0.83f, 1.0f, 1.0f), "Grover's Search - press Run Grover Search");
+        ImGui::TextWrapped(
+            "A real quantum search algorithm. Instead of checking answers one "
+            "at a time, it amplifies the probability of the correct one with "
+            "every pass, so after a few rounds that outcome dominates. Press "
+            "Measure afterward to watch it collapse to the answer.");
+
+        ImGui::End();
+    }
 
     ImGui::Render();
     ImGui_ImplVulkan_RenderDrawData(ImGui::GetDrawData(), mainCommandBuffer);

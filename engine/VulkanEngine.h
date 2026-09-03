@@ -44,6 +44,7 @@ public:
     bool framebufferResized = false;
     ParticleSystem particleSystem;
     float lastTime = 0.0f;
+    bool showExplanation = false;
 
     void init();
     void run();
