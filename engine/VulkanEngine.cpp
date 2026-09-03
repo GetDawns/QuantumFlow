@@ -29,7 +29,7 @@ void VulkanEngine::initWindow()
     glfwWindowHint(GLFW_RESIZABLE, GLFW_TRUE);
     glfwWindowHint(GLFW_VISIBLE, GLFW_TRUE);
 
-    window = glfwCreateWindow(1280, 720, "QuantumFlow", nullptr, nullptr);
+    window = glfwCreateWindow(1920, 1080, "QuantumFlow", nullptr, nullptr);
 
     if (!window)
     {
@@ -38,7 +38,22 @@ void VulkanEngine::initWindow()
         throw std::runtime_error(std::string("Failed to create GLFW window: ") + description);
     }
 
+    // tiling window managers (Hyprland, i3, sway...) routinely ignore the
+    // requested size above and give us whatever fits their layout instead,
+    // and can resize it again at any point - so everything downstream reads
+    // the real framebuffer size rather than assuming 1920x1080
+    glfwSetWindowUserPointer(window, this);
+    glfwSetFramebufferSizeCallback(window, framebufferResizeCallback);
+
     std::cout << "Window created\n";
+}
+
+void VulkanEngine::framebufferResizeCallback(GLFWwindow* win, int width, int height)
+{
+    (void)width;
+    (void)height;
+    auto engine = reinterpret_cast<VulkanEngine*>(glfwGetWindowUserPointer(win));
+    engine->framebufferResized = true;
 }
 
 void VulkanEngine::run()
@@ -54,7 +69,7 @@ void VulkanEngine::mainLoop()
         float currentTime = (float)glfwGetTime();
         float dt = currentTime - lastTime;
         lastTime = currentTime;
-        particleSystem.update(dt, qreg, numQubits);
+        particleSystem.update(dt, qreg, numQubits, (float)windowExtent.width, (float)windowExtent.height);
         draw();
     }
 }
@@ -73,9 +88,12 @@ void VulkanEngine::cleanup()
         for (auto sem : renderSemaphores)
             vkDestroySemaphore(device, sem, nullptr);
         vkDestroyCommandPool(device, commandPool, nullptr);
+        for (auto view : swapchainImageViews)
+            vkDestroyImageView(device, view, nullptr);
         vkDestroySwapchainKHR(device, swapchain, nullptr);
         vkDestroyDevice(device, nullptr);
         vkDestroySurfaceKHR(instance, surface, nullptr);
+        vkb::destroy_debug_utils_messenger(instance, debugMessenger);
         vkDestroyInstance(instance, nullptr);
         glfwDestroyWindow(window);
         glfwTerminate();
@@ -94,6 +112,7 @@ void VulkanEngine::initVulkan()
 
     vkb::Instance vkb_inst = inst_ret.value();
     instance = vkb_inst.instance;
+    debugMessenger = vkb_inst.debug_messenger;
 
     glfwCreateWindowSurface(instance, window, nullptr, &surface);
 
@@ -122,11 +141,14 @@ void VulkanEngine::initVulkan()
 
 void VulkanEngine::initSwapchain()
 {
+    int w, h;
+    glfwGetFramebufferSize(window, &w, &h);
+
     vkb::SwapchainBuilder swapchainBuilder{ physicalDevice, device, surface };
     vkb::Swapchain vkbSwapchain = swapchainBuilder
         .use_default_format_selection()
         .set_desired_present_mode(VK_PRESENT_MODE_FIFO_KHR)
-        .set_desired_extent(1280, 720)
+        .set_desired_extent((uint32_t)w, (uint32_t)h)
         .build()
         .value();
 
@@ -134,8 +156,40 @@ void VulkanEngine::initSwapchain()
     swapchainImages = vkbSwapchain.get_images().value();
     swapchainImageViews = vkbSwapchain.get_image_views().value();
     swapchainImageFormat = vkbSwapchain.image_format;
+    windowExtent = vkbSwapchain.extent; // what we actually got, may differ from w/h
 
-    std::cout << "Swapchain created with " << swapchainImages.size() << " images\n";
+    std::cout << "Swapchain created with " << swapchainImages.size() << " images ("
+        << windowExtent.width << "x" << windowExtent.height << ")\n";
+}
+
+void VulkanEngine::recreateSwapchain()
+{
+    // minimized window reports a 0x0 framebuffer - wait until it's usable again
+    int w = 0, h = 0;
+    glfwGetFramebufferSize(window, &w, &h);
+    while (w == 0 || h == 0)
+    {
+        glfwGetFramebufferSize(window, &w, &h);
+        glfwWaitEvents();
+    }
+
+    vkDeviceWaitIdle(device);
+
+    for (auto sem : renderSemaphores)
+        vkDestroySemaphore(device, sem, nullptr);
+    renderSemaphores.clear();
+
+    for (auto view : swapchainImageViews)
+        vkDestroyImageView(device, view, nullptr);
+    vkDestroySwapchainKHR(device, swapchain, nullptr);
+
+    initSwapchain();
+
+    VkSemaphoreCreateInfo semaphoreInfo{};
+    semaphoreInfo.sType = VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO;
+    renderSemaphores.resize(swapchainImages.size());
+    for (auto& sem : renderSemaphores)
+        vkCreateSemaphore(device, &semaphoreInfo, nullptr, &sem);
 }
 
 void VulkanEngine::initCommands()
@@ -231,11 +285,18 @@ void VulkanEngine::initImGui()
 void VulkanEngine::draw()
 {
     vkWaitForFences(device, 1, &renderFence, true, 1000000000);
-    vkResetFences(device, 1, &renderFence);
 
     uint32_t swapchainImageIndex;
-    vkAcquireNextImageKHR(device, swapchain, 1000000000, presentSemaphore, nullptr, &swapchainImageIndex);
+    VkResult acquireResult = vkAcquireNextImageKHR(device, swapchain, 1000000000, presentSemaphore, nullptr, &swapchainImageIndex);
+    if (acquireResult == VK_ERROR_OUT_OF_DATE_KHR)
+    {
+        // fence is still signaled from last frame (never reset it below), so
+        // next frame's wait above won't stall on it
+        recreateSwapchain();
+        return;
+    }
 
+    vkResetFences(device, 1, &renderFence);
     vkResetCommandBuffer(mainCommandBuffer, 0);
 
     VkCommandBufferBeginInfo cmdBeginInfo{};
@@ -270,7 +331,7 @@ void VulkanEngine::draw()
 
     VkRenderingInfo renderingInfo{};
     renderingInfo.sType = VK_STRUCTURE_TYPE_RENDERING_INFO;
-    renderingInfo.renderArea = { {0, 0}, {1280, 720} };
+    renderingInfo.renderArea = { {0, 0}, windowExtent };
     renderingInfo.layerCount = 1;
     renderingInfo.colorAttachmentCount = 1;
     renderingInfo.pColorAttachments = &colorAttachment;
@@ -291,9 +352,12 @@ void VulkanEngine::draw()
         drawList->AddCircleFilled(ImVec2(p.x, p.y), 2.0f, color);
     }
 
+    float displayW = (float)windowExtent.width;
+    float displayH = (float)windowExtent.height;
+
     // left panel
     ImGui::SetNextWindowPos(ImVec2(0, 0));
-    ImGui::SetNextWindowSize(ImVec2(280, 720));
+    ImGui::SetNextWindowSize(ImVec2(280, displayH));
     ImGui::Begin("##left", nullptr,
         ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove |
         ImGuiWindowFlags_NoTitleBar);
@@ -340,8 +404,8 @@ void VulkanEngine::draw()
     ImGui::End();
 
     // right panel
-    ImGui::SetNextWindowPos(ImVec2(980, 0));
-    ImGui::SetNextWindowSize(ImVec2(300, 720));
+    ImGui::SetNextWindowPos(ImVec2(displayW - 300, 0));
+    ImGui::SetNextWindowSize(ImVec2(300, displayH));
     ImGui::Begin("##right", nullptr,
         ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove |
         ImGuiWindowFlags_NoTitleBar);
@@ -369,7 +433,7 @@ void VulkanEngine::draw()
     ImGui::Spacing();
 
     if (ImGui::Button("CNOT", ImVec2(260, 28)))
-        qreg->applyGate(Gate::CNOT());
+        qreg->applyGate(Gate::CNOT(numQubits, 0, 1));
     ImGui::Spacing();
 
     ImGui::Separator();
@@ -452,7 +516,12 @@ void VulkanEngine::draw()
     presentInfo.pWaitSemaphores = &renderSemaphores[swapchainImageIndex];
     presentInfo.pImageIndices = &swapchainImageIndex;
 
-    vkQueuePresentKHR(graphicsQueue, &presentInfo);
+    VkResult presentResult = vkQueuePresentKHR(graphicsQueue, &presentInfo);
+    if (presentResult == VK_ERROR_OUT_OF_DATE_KHR || presentResult == VK_SUBOPTIMAL_KHR || framebufferResized)
+    {
+        framebufferResized = false;
+        recreateSwapchain();
+    }
 
     frameNumber++;
 }

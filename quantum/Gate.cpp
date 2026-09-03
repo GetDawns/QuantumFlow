@@ -42,6 +42,25 @@ Gate Gate::CNOT()
   return g;
 }
 
+Gate Gate::CNOT(int totalQubits, int control, int target)
+{
+  int size = 1 << totalQubits;
+  Gate g(size);
+
+  for (int col = 0; col < size; col++)
+  {
+    int controlBit = (col >> (totalQubits - 1 - control)) & 1;
+
+    int row = col;
+    if (controlBit)
+      row ^= (1 << (totalQubits - 1 - target)); // flip the target bit
+
+    g.matrix[row][col] = 1;
+  }
+
+  return g;
+}
+
 Gate Gate::tensorProduct(const Gate& gate, int targetQubit, int totalQubits)
 {
     int size = 1 << totalQubits;

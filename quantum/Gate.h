@@ -10,6 +10,7 @@ struct Gate
     static Gate H();
     static Gate Z();
     static Gate CNOT();
+    static Gate CNOT(int totalQubits, int control, int target);
     static Gate oracle(int target, int size);
     static Gate tensorProduct(const Gate& gate, int targetQubit, int totalQubits);
     static Gate diffusion(int size);

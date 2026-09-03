@@ -23,6 +23,7 @@ public:
 
     GLFWwindow* window = nullptr;
     VkInstance instance = VK_NULL_HANDLE;
+    VkDebugUtilsMessengerEXT debugMessenger = VK_NULL_HANDLE;
     VkPhysicalDevice physicalDevice = VK_NULL_HANDLE;
     VkDevice device = VK_NULL_HANDLE;
     VkSurfaceKHR surface = VK_NULL_HANDLE;
@@ -39,6 +40,8 @@ public:
     std::vector<VkImageView> swapchainImageViews;
     std::vector<VkFramebuffer> framebuffers;
     VkFormat swapchainImageFormat;
+    VkExtent2D windowExtent{ 1920, 1080 }; // actual swapchain extent, not a request - see initSwapchain()
+    bool framebufferResized = false;
     ParticleSystem particleSystem;
     float lastTime = 0.0f;
 
@@ -50,6 +53,7 @@ private:
     void initWindow();
     void initVulkan();
     void initSwapchain();
+    void recreateSwapchain();
     void mainLoop();
     void initCommands();
     void initSyncStructures();
@@ -57,4 +61,5 @@ private:
     void applyTheme();
     VkDescriptorPool imguiPool = VK_NULL_HANDLE;
     void initImGui();
+    static void framebufferResizeCallback(GLFWwindow* win, int width, int height);
 };

@@ -1,5 +1,0 @@
-C:/Users/bayro/QuantumFlow/build/CMakeFiles/quantumflow.dir
-C:/Users/bayro/QuantumFlow/build/CMakeFiles/ALL_BUILD.dir
-C:/Users/bayro/QuantumFlow/build/CMakeFiles/ZERO_CHECK.dir
-C:/Users/bayro/QuantumFlow/build/third_party/vk-bootstrap/CMakeFiles/vk-bootstrap.dir
-C:/Users/bayro/QuantumFlow/build/third_party/vk-bootstrap/CMakeFiles/ALL_BUILD.dir

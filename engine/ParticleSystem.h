@@ -18,9 +18,9 @@ public:
     int maxParticles = 5000;
 
     void init();
-    void update(float dt, QuantumRegister* qreg, int numQubits);
+    void update(float dt, QuantumRegister* qreg, int numQubits, float canvasWidth, float canvasHeight);
     void reset();
 
 private:
-    void spawnParticle(int stateIndex, int numStates, float probability, float phase);
+    void spawnParticle(int stateIndex, int numStates, float probability, float phase, float canvasWidth, float canvasHeight);
 };
