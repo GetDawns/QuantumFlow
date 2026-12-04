@@ -1,26 +1,31 @@
 #pragma once
+#include <span>
 #include <vector>
-#include "quantum/QuantumRegister.h"
+#include "imgui.h"
 
 struct Particle
 {
-    float x, y;
-    float vx, vy;
-    float r, g, b;
-    float lifetime;
-    float maxLifetime;
+    ImVec2 pos;
+    ImVec2 vel;
+    ImVec4 color;
+    float life;
+    float maxLife;
 };
 
+// Particle field over a ring of basis states. Each state emits at a rate
+// proportional to its probability, in the colour the caller gives it.
 class ParticleSystem
 {
 public:
-    std::vector<Particle> particles;
-    int maxParticles = 5000;
+    void update(float dt, std::span<const double> probs, std::span<const ImVec4> colors, ImVec2 center, float radius, float scale);
+    void draw(ImDrawList* drawList, float scale) const;
+    void clear() { particles.clear(); }
+    size_t size() const { return particles.size(); }
 
-    void init();
-    void update(float dt, QuantumRegister* qreg, int numQubits, float canvasWidth, float canvasHeight);
-    void reset();
+    static ImVec2 slot(size_t index, size_t count, ImVec2 center, float radius);
+    static float spread(size_t count, float radius, float scale);
 
 private:
-    void spawnParticle(int stateIndex, int numStates, float probability, float phase, float canvasWidth, float canvasHeight);
+    std::vector<Particle> particles;
+    std::vector<float> pending; // fractional particles carried over between frames
 };
